@@ -32,7 +32,7 @@ class ContentMode implements HookSubscriberInterface
         }
 
         $service->add_action(
-            'wp_head',
+            'wp',
             [$this, 'init']
         );
         $service->add_filter(
@@ -73,22 +73,40 @@ class ContentMode implements HookSubscriberInterface
      */
     public function restrict_the_content($content)
     {
-        $id = get_the_ID();
-        if (isset($this->handled_content_ids[$id])) {
+        if(doing_filter('get_the_excerpt')) {
             return $content;
         }
-
-        $this->handled_content_ids[$id] = true;
 
         //bail if password is required, wp will show input form
         if (post_password_required()) {
             return $content;
         }
+
         //bail if is $more_link_text is used, already showing teaser
         if (preg_match('/href=".+#more-[0-9]*"/', $content)) {
             return $content;
         }
-        return get_the_excerpt();
+
+        $id = get_the_ID();
+        if (!isset($this->handled_content_ids[$id])) {
+            $this->handled_content_ids[$id] = get_the_excerpt();
+        }
+
+        return $this->handled_content_ids[$id];
+    }
+
+    /**
+     * @param string $content
+     * @return string
+     */
+    public function restrict_the_content_feed($content, $type)
+    {
+        $id = get_the_ID();
+        if (!isset($this->handled_content_ids[$id])) {
+            $this->handled_content_ids[$id] = apply_filters('the_excerpt_rss', get_the_excerpt());
+        }
+
+        return $this->handled_content_ids[$id];
     }
 
     private function is_enabled()
@@ -101,11 +119,15 @@ class ContentMode implements HookSubscriberInterface
         $option_value = $this->settingRepository->get_int('rua_list_content_mode');
         switch ($option_value) {
             case 1:
-                add_filter('the_content', [$this, 'restrict_the_content']);
+                if (is_feed()) {
+                    add_filter('the_content_feed', [$this, 'restrict_the_content_feed'], 10, 2);
+                } else {
+                    add_filter('the_content', [$this, 'restrict_the_content']);
+                }
                 return;
             case 2:
                 add_filter('the_content', '__return_empty_string');
-                add_filter('the_excerpt', '__return_empty_string');
+                add_filter('get_the_excerpt', '__return_empty_string');
                 return;
             default:
                 return;
