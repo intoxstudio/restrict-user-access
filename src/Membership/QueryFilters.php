@@ -13,15 +13,15 @@ use RestrictUserAccess\Hook\HookSubscriberInterface;
  */
 class QueryFilters implements HookSubscriberInterface
 {
-    public function subscribe(HookService $service)
+    public function subscribe(HookService $service): void
     {
         $service->add_action(
             'parse_comment_query',
-            [$this, 'exclude_comment_type']
+            $this->exclude_comment_type(...)
         );
         $service->add_filter(
             'comments_clauses',
-            [$this, 'intercept_membership_query_clauses'],
+            $this->intercept_membership_query_clauses(...),
             1,
             2
         );
@@ -46,9 +46,8 @@ class QueryFilters implements HookSubscriberInterface
 
     /**
      * @param \WP_Comment_Query $query
-     * @return void
      */
-    public function exclude_comment_type($query)
+    public function exclude_comment_type($query): void
     {
         if ($this->is_membership_query($query)) {
             return;
@@ -60,9 +59,8 @@ class QueryFilters implements HookSubscriberInterface
 
     /**
      * @param \WP_Query|\WP_Comment_Query  $query
-     * @return bool
      */
-    private function is_membership_query($query)
+    private function is_membership_query($query): bool
     {
         return in_array(\RUA_User_Level::ENTITY_TYPE, (array) $query->query_vars['type'])
             || in_array(\RUA_User_Level::ENTITY_TYPE, (array) $query->query_vars['type__in']);
@@ -70,9 +68,8 @@ class QueryFilters implements HookSubscriberInterface
 
     /**
      * @param array $clauses_final
-     * @return void
      */
-    private function ensure_final_clauses($clauses_final)
+    private function ensure_final_clauses($clauses_final): void
     {
         $priority = 999;
         $restore_clauses = function ($clauses, $query) use ($clauses_final, $priority, &$restore_clauses) {

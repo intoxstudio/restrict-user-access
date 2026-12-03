@@ -27,7 +27,7 @@ class Container implements ContainerInterface
             return $this->singletons[$id];
         }
 
-        list($class, $arguments, $singleton) = $this->bindings[$id];
+        [$class, $arguments, $singleton] = $this->bindings[$id];
 
         if ($class instanceof \Closure) {
             $concrete = $class($this);
@@ -49,7 +49,7 @@ class Container implements ContainerInterface
     /**
      * @inheritDoc
      */
-    public function has($id)
+    public function has($id): bool
     {
         return isset($this->bindings[$id]);
     }
@@ -57,11 +57,9 @@ class Container implements ContainerInterface
     /**
      * @inheritDoc
      */
-    public function set($id, $concrete = null, $arguments = [], $shared = false)
+    public function set($id, $concrete = null, $arguments = [], $shared = false): void
     {
-        if ($concrete === null) {
-            $concrete = $id;
-        }
+        $concrete ??= $id;
 
         $this->bindings[$id] = [$concrete, $arguments, $shared];
     }
@@ -69,7 +67,7 @@ class Container implements ContainerInterface
     /**
      * @inheritDoc
      */
-    public function singleton($id, $concrete = null, $arguments = [])
+    public function singleton($id, $concrete = null, $arguments = []): void
     {
         $this->set($id, $concrete, $arguments, true);
     }

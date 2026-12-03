@@ -14,20 +14,15 @@ use RestrictUserAccess\Repository\SettingRepositoryInterface;
  */
 class RestApiContentProtection implements HookSubscriberInterface
 {
-    /** @var SettingRepositoryInterface */
-    private $settingRepository;
-
-    public function __construct(
-        SettingRepositoryInterface $settingRepository
-    ) {
-        $this->settingRepository = $settingRepository;
+    public function __construct(private readonly SettingRepositoryInterface $settingRepository)
+    {
     }
 
-    public function subscribe(HookService $service)
+    public function subscribe(HookService $service): void
     {
         $service->add_filter(
             'rest_pre_dispatch',
-            [$this, 'rest_api_access'],
+            $this->rest_api_access(...),
             10,
             3
         );
@@ -63,9 +58,9 @@ class RestApiContentProtection implements HookSubscriberInterface
                 return new \WP_Error(
                     'rest_forbidden',
                     __('Sorry, you are not allowed to do that.'),
-                    array(
+                    [
                         'status' => rest_authorization_required_code(),
-                    )
+                    ]
                 );
             }
         }

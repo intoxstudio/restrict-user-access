@@ -15,34 +15,34 @@ class PostType implements HookSubscriberInterface
 {
     public const NAME = 'restriction';
 
-    public function subscribe(HookService $service)
+    public function subscribe(HookService $service): void
     {
         $service->add_action(
             'init',
-            [$this, 'create_restrict_type'],
+            $this->create_restrict_type(...),
             99
         );
         $service->add_filter(
             'get_edit_post_link',
-            [$this, 'get_edit_post_link'],
+            $this->get_edit_post_link(...),
             10,
             3
         );
         $service->add_filter(
             'get_delete_post_link',
-            [$this, 'get_delete_post_link'],
+            $this->get_delete_post_link(...),
             10,
             3
         );
         $service->add_filter(
             'pre_wp_update_comment_count_now',
-            [$this, 'update_member_count'],
+            $this->update_member_count(...),
             10,
             3
         );
         $service->add_action(
             'delete_post',
-            [$this,'sync_level_deletion']
+            $this->sync_level_deletion(...)
         );
     }
 
@@ -50,9 +50,8 @@ class PostType implements HookSubscriberInterface
      * Create restrict post type and add it to WPCACore
      *
      * @since  0.1
-     * @return void
      */
-    public function create_restrict_type()
+    public function create_restrict_type(): void
     {
         $capability_view = 'list_users';
         $capability_edit = 'promote_users';
@@ -173,9 +172,8 @@ class PostType implements HookSubscriberInterface
      *
      * @since  0.11.1
      * @param  int    $post_id
-     * @return void
      */
-    public function sync_level_deletion($post_id)
+    public function sync_level_deletion($post_id): void
     {
         $post = get_post($post_id);
 

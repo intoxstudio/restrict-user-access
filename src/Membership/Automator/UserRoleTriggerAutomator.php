@@ -5,6 +5,7 @@ namespace RestrictUserAccess\Membership\Automator;
 class UserRoleTriggerAutomator extends AbstractAutomator
 {
     protected $type = AbstractAutomator::TYPE_TRIGGER;
+
     protected $name = 'user_role';
 
     public function get_title()
@@ -23,9 +24,9 @@ class UserRoleTriggerAutomator extends AbstractAutomator
     /**
      * @inheritDoc
      */
-    public function add_callback()
+    public function add_callback(): void
     {
-        add_action('set_user_role', function ($user_id, $role, $old_roles) {
+        add_action('set_user_role', function ($user_id, $role, $old_roles): void {
             $user = rua_get_user($user_id);
             foreach ($this->get_level_data() as $level_id => $level_roles) {
                 if (in_array($role, $level_roles)) {
@@ -37,16 +38,12 @@ class UserRoleTriggerAutomator extends AbstractAutomator
 
     /**
      * @inheritDoc
+     * @return mixed[]
      */
-    public function search_content($term, $page, $limit)
+    public function search_content($term, $page, $limit): array
     {
         $roles = get_editable_roles();
-        uasort($roles, function ($a, $b) {
-            if ($a['name'] === $b['name']) {
-                return 0;
-            }
-            return $a['name'] > $b['name'] ? 1 : -1;
-        });
+        uasort($roles, fn($a, $b): int => $a['name'] <=> $b['name']);
 
         $i = 0;
         $offset = ($page - 1) * $limit;
@@ -73,9 +70,6 @@ class UserRoleTriggerAutomator extends AbstractAutomator
     public function get_content_title($selected_value)
     {
         $roles = get_editable_roles();
-        if (isset($roles[$selected_value]['name'])) {
-            return $roles[$selected_value]['name'];
-        }
-        return null;
+        return $roles[$selected_value]['name'] ?? null;
     }
 }

@@ -10,14 +10,14 @@ namespace RestrictUserAccess\Shortcode;
  */
 class UserLevels implements ShortcodeInterface
 {
-    public function get_names()
+    public function get_names(): array
     {
         return [
             'rua-user-levels'
         ];
     }
 
-    public function get_callback($atts, $content = null)
+    public function get_callback($atts, $content = null): string
     {
         $a = shortcode_atts([
             'id' => null

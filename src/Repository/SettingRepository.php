@@ -10,22 +10,22 @@ namespace RestrictUserAccess\Repository;
  */
 class SettingRepository implements SettingRepositoryInterface
 {
-    public function get_int($name, $default_value = 0)
+    public function get_int($name, $default_value = 0): int
     {
         return (int) $this->get_option($name, $default_value);
     }
 
-    public function get_float($name, $default_value = 0.0)
+    public function get_float($name, $default_value = 0.0): float
     {
         return (float) $this->get_option($name, $default_value);
     }
 
-    public function get_string($name, $default_value = '')
+    public function get_string($name, $default_value = ''): string
     {
         return (string) $this->get_option($name, $default_value);
     }
 
-    public function get_bool($name, $default_value = false)
+    public function get_bool($name, $default_value = false): bool
     {
         return (bool) $this->get_option($name, $default_value);
     }

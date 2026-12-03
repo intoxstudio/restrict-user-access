@@ -15,9 +15,8 @@ class HookService
      * @param callable $callback
      * @param int $priority
      * @param int $args
-     * @return void
      */
-    public function add_action($name, $callback, $priority = 10, $args = 1)
+    public function add_action($name, $callback, $priority = 10, $args = 1): void
     {
         add_action($name, $callback, $priority, $args);
     }
@@ -27,9 +26,8 @@ class HookService
      * @param callable $callback
      * @param int $priority
      * @param int $args
-     * @return void
      */
-    public function add_filter($name, $callback, $priority = 10, $args = 1)
+    public function add_filter($name, $callback, $priority = 10, $args = 1): void
     {
         add_filter($name, $callback, $priority, $args);
     }

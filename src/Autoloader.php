@@ -10,7 +10,7 @@ namespace RestrictUserAccess;
  */
 class Autoloader
 {
-    public static function init($path)
+    public static function init($path): bool
     {
         $autoloader = $path . 'vendor/autoload.php';
         if (!is_readable($autoloader)) {
@@ -22,11 +22,11 @@ class Autoloader
         return true;
     }
 
-    private static function fail()
+    private static function fail(): void
     {
         add_action(
             'admin_notices',
-            function () {
+            function (): void {
                 echo '<div class="notice notice-error">';
                 printf(
                     '<p><b>%s</b></p>',

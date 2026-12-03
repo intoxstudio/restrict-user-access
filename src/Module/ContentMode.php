@@ -14,18 +14,13 @@ use RestrictUserAccess\Repository\SettingRepositoryInterface;
  */
 class ContentMode implements HookSubscriberInterface
 {
-    private $handled_content_ids = [];
+    private array $handled_content_ids = [];
 
-    /** @var SettingRepositoryInterface */
-    private $settingRepository;
-
-    public function __construct(
-        SettingRepositoryInterface  $settingRepository
-    ) {
-        $this->settingRepository = $settingRepository;
+    public function __construct(private readonly SettingRepositoryInterface  $settingRepository)
+    {
     }
 
-    public function subscribe(HookService $service)
+    public function subscribe(HookService $service): void
     {
         if (is_admin()) {
             return;
@@ -33,15 +28,15 @@ class ContentMode implements HookSubscriberInterface
 
         $service->add_action(
             'wp',
-            [$this, 'init']
+            $this->init(...)
         );
         $service->add_filter(
             'rest_api_init',
-            [$this, 'init_rest']
+            $this->init_rest(...)
         );
     }
 
-    public function init()
+    public function init(): void
     {
         if (!$this->is_enabled()) {
             return;
@@ -52,11 +47,7 @@ class ContentMode implements HookSubscriberInterface
         $this->add_content_filters();
     }
 
-    /**
-     * @param \WP_Rest_Server $wp_rest_server
-     * @return void
-     */
-    public function init_rest(\WP_Rest_Server $wp_rest_server)
+    public function init_rest(\WP_Rest_Server $wp_rest_server): void
     {
         if (!$this->is_enabled()) {
             return;
@@ -88,9 +79,7 @@ class ContentMode implements HookSubscriberInterface
         }
 
         $id = get_the_ID();
-        if (!isset($this->handled_content_ids[$id])) {
-            $this->handled_content_ids[$id] = get_the_excerpt();
-        }
+        $this->handled_content_ids[$id] ??= get_the_excerpt();
 
         return $this->handled_content_ids[$id];
     }
@@ -102,27 +91,25 @@ class ContentMode implements HookSubscriberInterface
     public function restrict_the_content_feed($content, $type)
     {
         $id = get_the_ID();
-        if (!isset($this->handled_content_ids[$id])) {
-            $this->handled_content_ids[$id] = apply_filters('the_excerpt_rss', get_the_excerpt());
-        }
+        $this->handled_content_ids[$id] ??= apply_filters('the_excerpt_rss', get_the_excerpt());
 
         return $this->handled_content_ids[$id];
     }
 
-    private function is_enabled()
+    private function is_enabled(): bool
     {
         return $this->settingRepository->get_int('rua_list_content_mode') !== 0;
     }
 
-    private function add_content_filters()
+    private function add_content_filters(): void
     {
         $option_value = $this->settingRepository->get_int('rua_list_content_mode');
         switch ($option_value) {
             case 1:
                 if (is_feed()) {
-                    add_filter('the_content_feed', [$this, 'restrict_the_content_feed'], 10, 2);
+                    add_filter('the_content_feed', $this->restrict_the_content_feed(...), 10, 2);
                 } else {
-                    add_filter('the_content', [$this, 'restrict_the_content']);
+                    add_filter('the_content', $this->restrict_the_content(...));
                 }
                 return;
             case 2:

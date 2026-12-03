@@ -7,6 +7,7 @@ use RestrictUserAccess\Level\PostType;
 abstract class AbstractAutomator
 {
     public const TYPE_TRIGGER = 'trigger';
+
     public const TYPE_TRAIT = 'trait';
 
     /**
@@ -36,7 +37,7 @@ abstract class AbstractAutomator
         }
 
         $response = $this->search_content(
-            isset($_POST['search']) ? $_POST['search'] : null,
+            $_POST['search'] ?? null,
             isset($_POST['paged']) ? (int) $_POST['paged'] : 1,
             isset($_POST['limit']) ? (int) $_POST['limit'] : 20
         );
@@ -96,9 +97,7 @@ abstract class AbstractAutomator
      */
     public function queue($level_id, $value)
     {
-        if (!isset($this->level_data[$level_id])) {
-            $this->level_data[$level_id] = [];
-        }
+        $this->level_data[$level_id] ??= [];
         $this->level_data[$level_id][] = $value;
     }
 

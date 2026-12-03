@@ -5,6 +5,7 @@ namespace RestrictUserAccess\Membership\Automator;
 class GiveWPDonationTriggerAutomator extends AbstractAutomator
 {
     protected $type = AbstractAutomator::TYPE_TRIGGER;
+
     protected $name = 'givewp_donation';
 
     public function get_title()
@@ -23,7 +24,7 @@ class GiveWPDonationTriggerAutomator extends AbstractAutomator
     /**
      * @inheritDoc
      */
-    public function can_enable()
+    public function can_enable(): bool
     {
         return defined('GIVE_VERSION');
     }
@@ -31,9 +32,9 @@ class GiveWPDonationTriggerAutomator extends AbstractAutomator
     /**
      * @inheritDoc
      */
-    public function add_callback()
+    public function add_callback(): void
     {
-        add_action('give_update_payment_status', function ($payment_id, $status, $old_status) {
+        add_action('give_update_payment_status', function ($payment_id, $status, $old_status): void {
             if ($status !== 'publish') {
                 return;
             }
@@ -67,8 +68,9 @@ class GiveWPDonationTriggerAutomator extends AbstractAutomator
 
     /**
      * @inheritDoc
+     * @return mixed[]
      */
-    public function search_content($term, $page, $limit)
+    public function search_content($term, $page, $limit): array
     {
         $params = [
             'post_type'              => 'give_forms',

@@ -18,13 +18,13 @@ class MembershipProvider extends AbstractProvider implements
 {
     use HookProviderTrait;
 
-    public function register()
+    public function register(): void
     {
         $this->app->singleton(AutomatorService::class);
         $this->app->set(QueryFilters::class);
     }
 
-    public function boot()
+    public function boot(): void
     {
         $this->registerHooks([
             AutomatorService::class,

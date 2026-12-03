@@ -19,13 +19,13 @@ class LevelProvider extends AbstractProvider implements
 {
     use HookProviderTrait;
 
-    public function register()
+    public function register(): void
     {
         $this->app->set(LevelRepositoryInterface::class, LevelRepository::class);
         $this->app->set(PostType::class);
     }
 
-    public function boot()
+    public function boot(): void
     {
         $this->registerHooks([
             PostType::class,
