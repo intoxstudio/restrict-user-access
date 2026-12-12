@@ -273,8 +273,13 @@ final class RUA_Level_Manager
      */
     public function authorize_access()
     {
-        $rua_user = rua_get_user();
+        //fix wp bug that allows pagename and page_id to point to different items
+        if (is_singular() && wpca_main_post()->ID !== get_queried_object_id()) {
+            wp_redirect(get_permalink(get_queried_object_id()), 301);
+            exit;
+        }
 
+        $rua_user = rua_get_user();
         if ($rua_user->has_global_access()) {
             return;
         }
@@ -412,7 +417,7 @@ final class RUA_Level_Manager
             return $content;
         }
 
-        if (get_queried_object_id() !== get_the_ID()) {
+        if (wpca_main_post()->ID !== get_the_ID()) {
             return $content;
         }
 
