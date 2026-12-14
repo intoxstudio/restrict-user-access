@@ -7,13 +7,13 @@ use RestrictUserAccess\Hook\HookSubscriberInterface;
 
 class AutomatorService implements HookSubscriberInterface
 {
-    private $level_automators;
+    private ?\RUA_Collection $level_automators = null;
 
-    public function subscribe(HookService $service)
+    public function subscribe(HookService $service): void
     {
         $service->add_action(
             'wpca/loaded',
-            [$this,'process_level_automators']
+            $this->process_level_automators(...)
         );
     }
 
@@ -45,7 +45,7 @@ class AutomatorService implements HookSubscriberInterface
         return $this->level_automators;
     }
 
-    public function process_level_automators()
+    public function process_level_automators(): void
     {
         $legacy_app = \RUA_App::instance();
         $levels = $legacy_app->get_levels();
@@ -81,7 +81,7 @@ class AutomatorService implements HookSubscriberInterface
             if (is_admin()) {
                 add_action(
                     'wp_ajax_rua/automator/' . $automator->get_name(),
-                    [$automator,'ajax_print_content']
+                    $automator->ajax_print_content(...)
                 );
             }
         }

@@ -5,6 +5,7 @@ namespace RestrictUserAccess\Membership\Automator;
 class BPMemberTypeTraitAutomator extends AbstractAutomator
 {
     protected $type = AbstractAutomator::TYPE_TRAIT;
+
     protected $name = 'bp_member_type';
 
     public function get_title()
@@ -23,7 +24,7 @@ class BPMemberTypeTraitAutomator extends AbstractAutomator
     /**
      * @inheritDoc
      */
-    public function can_enable()
+    public function can_enable(): bool
     {
         return function_exists('BP_VERSION');
     }
@@ -31,7 +32,7 @@ class BPMemberTypeTraitAutomator extends AbstractAutomator
     /**
      * @inheritDoc
      */
-    public function add_callback()
+    public function add_callback(): void
     {
         add_filter('rua/user_levels', function ($level_ids, $user) {
             $logged_in_id = get_current_user_id();
@@ -56,8 +57,9 @@ class BPMemberTypeTraitAutomator extends AbstractAutomator
 
     /**
      * @inheritDoc
+     * @return mixed[]
      */
-    public function search_content($term, $page, $limit)
+    public function search_content($term, $page, $limit): array
     {
         $types = $this->get_types();
         asort($types);
@@ -87,13 +89,10 @@ class BPMemberTypeTraitAutomator extends AbstractAutomator
     public function get_content_title($selected_value)
     {
         $types = $this->get_types();
-        return isset($types[$selected_value]) ? $types[$selected_value] : null;
+        return $types[$selected_value] ?? null;
     }
 
-    /**
-     * @return array
-     */
-    private function get_types()
+    private function get_types(): array
     {
         $types = [];
         /** @phpstan-ignore function.notFound */

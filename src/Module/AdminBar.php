@@ -14,7 +14,7 @@ use RestrictUserAccess\Repository\SettingRepositoryInterface;
  */
 class AdminBar implements HookSubscriberInterface
 {
-    public function subscribe(HookService $service)
+    public function subscribe(HookService $service): void
     {
         if (is_admin()) {
             return;
@@ -22,7 +22,7 @@ class AdminBar implements HookSubscriberInterface
 
         $service->add_filter(
             'show_admin_bar',
-            [$this,'show_admin_toolbar'],
+            $this->show_admin_toolbar(...),
             99
         );
     }

@@ -1,3 +1,9 @@
+= 2.8.4 =
+
+* [new] minimum php version 8.2
+* [new] minimum wordpress version 6.1
+* [fixed] hardened rest api content protection
+
 = 2.8.3 =
 
 * [new] minimum php version 7.4

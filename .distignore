@@ -20,3 +20,4 @@ CONTRIBUTING.md
 *.scss
 *.po
 *.pot
+rector.php

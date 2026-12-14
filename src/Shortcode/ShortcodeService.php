@@ -10,14 +10,10 @@ namespace RestrictUserAccess\Shortcode;
  */
 class ShortcodeService
 {
-    /**
-     * @param ShortcodeInterface $shortcode
-     * @return void
-     */
-    public function register(ShortcodeInterface $shortcode)
+    public function register(ShortcodeInterface $shortcode): void
     {
         foreach ($shortcode->get_names() as $name) {
-            add_shortcode($name, [$shortcode, 'get_callback']);
+            add_shortcode($name, $shortcode->get_callback(...));
         }
     }
 }

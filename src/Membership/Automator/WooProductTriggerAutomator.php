@@ -5,6 +5,7 @@ namespace RestrictUserAccess\Membership\Automator;
 class WooProductTriggerAutomator extends AbstractAutomator
 {
     protected $type = AbstractAutomator::TYPE_TRIGGER;
+
     protected $name = 'woo_product';
 
     public function get_title()
@@ -23,7 +24,7 @@ class WooProductTriggerAutomator extends AbstractAutomator
     /**
      * @inheritDoc
      */
-    public function can_enable()
+    public function can_enable(): bool
     {
         return defined('WC_VERSION');
     }
@@ -31,9 +32,9 @@ class WooProductTriggerAutomator extends AbstractAutomator
     /**
      * @inheritDoc
      */
-    public function add_callback()
+    public function add_callback(): void
     {
-        add_action('woocommerce_order_status_completed', function ($order_id, $order) {
+        add_action('woocommerce_order_status_completed', function ($order_id, $order): void {
             if (empty($order->get_user_id())) {
                 return;
             }
@@ -63,8 +64,9 @@ class WooProductTriggerAutomator extends AbstractAutomator
 
     /**
      * @inheritDoc
+     * @return mixed[]
      */
-    public function search_content($term, $page, $limit)
+    public function search_content($term, $page, $limit): array
     {
         $params = [
             'post_type'              => 'product',
