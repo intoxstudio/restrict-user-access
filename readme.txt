@@ -4,8 +4,8 @@ Donate link: #
 Tags: content-restriction, membership, access-control, capabilities, bbpress
 Requires at least: 6.1
 Requires PHP: 8.2
-Tested up to: 7.1
-Stable tag: 2.8.4
+Tested up to: 7.2
+Stable tag: 2.8.5
 License: GPLv3
 
 Create Access Levels and restrict any post, page, category, etc. Supports bbPress, BuddyPress, WooCommerce, WPML, and more.
@@ -221,10 +221,11 @@ Plugin data will be updated automatically. It is strongly recommended to take a 
 
 ####Highlights
 
-= 2.8.4 =
+= 2.8.5 =
 
-* [new] minimum php version 8.2
-* [new] minimum wordpress version 6.1
-* [fixed] hardened rest api content protection
+* [new] wordpress 7.2 support
+* [fixed] hardened against wordpress core bug allowing pagename and page_id to point to different items
+* [fixed] "how to display content in lists" now properly protects rss feeds
+* [updated] wp-content-aware-engine
 
 See changelog.txt for previous changes.

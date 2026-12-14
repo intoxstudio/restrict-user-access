@@ -5,6 +5,7 @@ namespace RestrictUserAccess\Membership\Automator;
 class UserRoleTraitAutomator extends UserRoleTriggerAutomator
 {
     protected $type = AbstractAutomator::TYPE_TRAIT;
+
     protected $name = 'user_role_sync';
 
     /**
@@ -18,7 +19,7 @@ class UserRoleTraitAutomator extends UserRoleTriggerAutomator
     /**
      * @inheritDoc
      */
-    public function add_callback()
+    public function add_callback(): void
     {
         add_filter('rua/user_levels', function ($level_ids, $user) {
             if (!$user->get_id()) {

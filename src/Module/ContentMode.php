@@ -14,34 +14,29 @@ use RestrictUserAccess\Repository\SettingRepositoryInterface;
  */
 class ContentMode implements HookSubscriberInterface
 {
-    private $handled_content_ids = [];
+    private array $handled_content_ids = [];
 
-    /** @var SettingRepositoryInterface */
-    private $settingRepository;
-
-    public function __construct(
-        SettingRepositoryInterface  $settingRepository
-    ) {
-        $this->settingRepository = $settingRepository;
+    public function __construct(private readonly SettingRepositoryInterface  $settingRepository)
+    {
     }
 
-    public function subscribe(HookService $service)
+    public function subscribe(HookService $service): void
     {
         if (is_admin()) {
             return;
         }
 
         $service->add_action(
-            'wp_head',
-            [$this, 'init']
+            'wp',
+            $this->init(...)
         );
         $service->add_filter(
             'rest_api_init',
-            [$this, 'init_rest']
+            $this->init_rest(...)
         );
     }
 
-    public function init()
+    public function init(): void
     {
         if (!$this->is_enabled()) {
             return;
@@ -52,11 +47,7 @@ class ContentMode implements HookSubscriberInterface
         $this->add_content_filters();
     }
 
-    /**
-     * @param \WP_Rest_Server $wp_rest_server
-     * @return void
-     */
-    public function init_rest(\WP_Rest_Server $wp_rest_server)
+    public function init_rest(\WP_Rest_Server $wp_rest_server): void
     {
         if (!$this->is_enabled()) {
             return;
@@ -73,39 +64,57 @@ class ContentMode implements HookSubscriberInterface
      */
     public function restrict_the_content($content)
     {
-        $id = get_the_ID();
-        if (isset($this->handled_content_ids[$id])) {
+        if(doing_filter('get_the_excerpt')) {
             return $content;
         }
-
-        $this->handled_content_ids[$id] = true;
 
         //bail if password is required, wp will show input form
         if (post_password_required()) {
             return $content;
         }
+
         //bail if is $more_link_text is used, already showing teaser
         if (preg_match('/href=".+#more-[0-9]*"/', $content)) {
             return $content;
         }
-        return get_the_excerpt();
+
+        $id = get_the_ID();
+        $this->handled_content_ids[$id] ??= get_the_excerpt();
+
+        return $this->handled_content_ids[$id];
     }
 
-    private function is_enabled()
+    /**
+     * @param string $content
+     * @return string
+     */
+    public function restrict_the_content_feed($content, $type)
+    {
+        $id = get_the_ID();
+        $this->handled_content_ids[$id] ??= apply_filters('the_excerpt_rss', get_the_excerpt());
+
+        return $this->handled_content_ids[$id];
+    }
+
+    private function is_enabled(): bool
     {
         return $this->settingRepository->get_int('rua_list_content_mode') !== 0;
     }
 
-    private function add_content_filters()
+    private function add_content_filters(): void
     {
         $option_value = $this->settingRepository->get_int('rua_list_content_mode');
         switch ($option_value) {
             case 1:
-                add_filter('the_content', [$this, 'restrict_the_content']);
+                if (is_feed()) {
+                    add_filter('the_content_feed', $this->restrict_the_content_feed(...), 10, 2);
+                } else {
+                    add_filter('the_content', $this->restrict_the_content(...));
+                }
                 return;
             case 2:
                 add_filter('the_content', '__return_empty_string');
-                add_filter('the_excerpt', '__return_empty_string');
+                add_filter('get_the_excerpt', '__return_empty_string');
                 return;
             default:
                 return;

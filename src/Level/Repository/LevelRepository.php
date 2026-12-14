@@ -14,7 +14,7 @@ use RUA_Level;
  */
 class LevelRepository extends AbstractRepository implements LevelRepositoryInterface
 {
-    public function find($id)
+    public function find($id): ?\RUA_Level
     {
         $wp_entity = \WP_Post::get_instance($id);
         if (!($wp_entity instanceof \WP_Post)) {
@@ -27,7 +27,7 @@ class LevelRepository extends AbstractRepository implements LevelRepositoryInter
      * @param $args
      * @return \WP_Query
      */
-    protected function query($args)
+    protected function query(array $args)
     {
         $args['post_type'] = PostType::NAME;
         return new \WP_Query($args);

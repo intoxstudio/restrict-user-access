@@ -5,6 +5,7 @@ namespace RestrictUserAccess\Membership\Automator;
 class LoginStateTraitAutomator extends AbstractAutomator
 {
     protected $type = AbstractAutomator::TYPE_TRAIT;
+
     protected $name = 'login';
 
     public function get_title()
@@ -23,7 +24,7 @@ class LoginStateTraitAutomator extends AbstractAutomator
     /**
      * @inheritDoc
      */
-    public function add_callback()
+    public function add_callback(): void
     {
         add_filter('rua/user_levels', function ($level_ids, $user) {
             $logged_in_id = get_current_user_id();
@@ -47,8 +48,9 @@ class LoginStateTraitAutomator extends AbstractAutomator
 
     /**
      * @inheritDoc
+     * @return mixed[]
      */
-    public function search_content($term, $page, $limit)
+    public function search_content($term, $page, $limit): array
     {
         $list = [];
         foreach ($this->get_states() as $id => $state) {
@@ -66,10 +68,10 @@ class LoginStateTraitAutomator extends AbstractAutomator
     public function get_content_title($selected_value)
     {
         $states = $this->get_states();
-        return isset($states[$selected_value]) ? $states[$selected_value] : null;
+        return $states[$selected_value] ?? null;
     }
 
-    private function get_states()
+    private function get_states(): array
     {
         return [
             'login'  => __('Logged-in', 'restrict-user-access'),

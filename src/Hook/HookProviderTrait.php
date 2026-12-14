@@ -12,10 +12,9 @@ trait HookProviderTrait
 {
     /**
      * @param string[] $subscribers
-     * @return void
      * @throws \Exception
      */
-    public function registerHooks($subscribers)
+    public function registerHooks($subscribers): void
     {
         if (empty($subscribers)) {
             return;

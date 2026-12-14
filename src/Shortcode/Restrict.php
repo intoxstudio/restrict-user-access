@@ -10,7 +10,7 @@ namespace RestrictUserAccess\Shortcode;
  */
 class Restrict implements ShortcodeInterface
 {
-    public function get_names()
+    public function get_names(): array
     {
         return [
             'restrict',
@@ -36,7 +36,7 @@ class Restrict implements ShortcodeInterface
         $legacy_app = \RUA_App::instance();
 
         if ($a['level'] !== '') {
-            $has_negation = strpos($a['level'], '!') !== false;
+            $has_negation = str_contains($a['level'], '!');
             $user_levels = array_flip($user->get_level_ids());
             if (!empty($user_levels) || $has_negation) {
                 $level_names = explode(',', str_replace(' ', '', $a['level']));

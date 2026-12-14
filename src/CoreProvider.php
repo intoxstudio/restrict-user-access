@@ -27,7 +27,7 @@ class CoreProvider extends AbstractProvider implements
 {
     use HookProviderTrait;
 
-    public function register()
+    public function register(): void
     {
         $this->app->singleton(HookService::class);
         $this->app->singleton(ShortcodeService::class);
@@ -42,7 +42,7 @@ class CoreProvider extends AbstractProvider implements
         $this->app->set(AdminBar::class);
     }
 
-    public function boot()
+    public function boot(): void
     {
         $this->registerHooks([
             AdminAccess::class,

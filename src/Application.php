@@ -25,7 +25,7 @@ class Application extends Container implements ContainerInterface
         MembershipProvider::class
     ];
 
-    public function init()
+    public function init(): void
     {
         $this->registerProviders();
     }

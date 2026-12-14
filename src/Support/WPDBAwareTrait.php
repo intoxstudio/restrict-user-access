@@ -10,9 +10,6 @@ namespace RestrictUserAccess\Support;
  */
 trait WPDBAwareTrait
 {
-    /**
-     * @return \wpdb
-     */
     public function wpdb(): \wpdb
     {
         global $wpdb;

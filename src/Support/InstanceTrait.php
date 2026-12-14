@@ -12,10 +12,7 @@ trait InstanceTrait
 {
     protected static $instance;
 
-    /**
-     * @return static
-     */
-    public static function instance()
+    public static function instance(): static
     {
         if (!(static::$instance instanceof static)) {
             static::$instance = new static();

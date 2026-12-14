@@ -14,15 +14,15 @@ use RestrictUserAccess\Repository\SettingRepositoryInterface;
  */
 class AdminAccess implements HookSubscriberInterface
 {
-    public function subscribe(HookService $service)
+    public function subscribe(HookService $service): void
     {
         if (is_admin()) {
-            $service->add_action('auth_redirect', [$this, 'authorize_admin_access']);
+            $service->add_action('auth_redirect', $this->authorize_admin_access(...));
         }
 
         $service->add_filter(
             'login_redirect',
-            [$this, 'admin_login_redirect'],
+            $this->admin_login_redirect(...),
             10,
             3
         );
@@ -30,9 +30,8 @@ class AdminAccess implements HookSubscriberInterface
 
     /**
      * @param int $user_id
-     * @return void
      */
-    public function authorize_admin_access($user_id)
+    public function authorize_admin_access($user_id): void
     {
         if (wp_doing_ajax()) {
             return;
@@ -65,7 +64,7 @@ class AdminAccess implements HookSubscriberInterface
 
     public function admin_login_redirect($redirect_to, $requested_redirect_to, $user)
     {
-        $intercept = empty($redirect_to) || mb_strpos($redirect_to, 'wp-admin') !== false;
+        $intercept = empty($redirect_to) || str_contains($redirect_to, 'wp-admin');
         if (!$intercept) {
             return $redirect_to;
         }

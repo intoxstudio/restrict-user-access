@@ -11,7 +11,6 @@ namespace RestrictUserAccess\Hook;
 interface HookSubscriberInterface
 {
     /**
-     * @param HookService $service
      * @return void|array
      */
     public function subscribe(HookService $service);

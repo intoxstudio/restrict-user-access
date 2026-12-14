@@ -5,6 +5,7 @@ namespace RestrictUserAccess\Membership\Automator;
 class EDDProductTriggerAutomator extends AbstractAutomator
 {
     protected $type = AbstractAutomator::TYPE_TRIGGER;
+
     protected $name = 'edd_product';
 
     public function get_title()
@@ -23,7 +24,7 @@ class EDDProductTriggerAutomator extends AbstractAutomator
     /**
      * @inheritDoc
      */
-    public function can_enable()
+    public function can_enable(): bool
     {
         return defined('EDD_VERSION');
     }
@@ -31,9 +32,9 @@ class EDDProductTriggerAutomator extends AbstractAutomator
     /**
      * @inheritDoc
      */
-    public function add_callback()
+    public function add_callback(): void
     {
-        add_action('edd_complete_purchase', function ($payment_id) {
+        add_action('edd_complete_purchase', function ($payment_id): void {
             /** @phpstan-ignore class.notFound */
             $payment = new \EDD_Payment($payment_id);
             if (empty($payment->user_id)) {
@@ -65,8 +66,9 @@ class EDDProductTriggerAutomator extends AbstractAutomator
 
     /**
      * @inheritDoc
+     * @return mixed[]
      */
-    public function search_content($term, $page, $limit)
+    public function search_content($term, $page, $limit): array
     {
         $params = [
             'post_type'              => 'download',
