@@ -274,8 +274,9 @@ final class RUA_Level_Manager
     public function authorize_access()
     {
         //fix wp bug that allows pagename and page_id to point to different items
-        if (is_singular() && wpca_main_post()->ID !== get_queried_object_id()) {
-            wp_redirect(get_permalink(get_queried_object_id()), 301);
+        $queried_object = get_queried_object();
+        if ($queried_object instanceof WP_Post && is_singular() && wpca_main_post()->ID !== $queried_object->ID) {
+            wp_redirect(get_permalink($queried_object->ID), 301);
             exit;
         }
 
