@@ -27,6 +27,54 @@ final class RUA_Level_Overview extends RUA_Admin
     public function admin_hooks()
     {
         $this->add_filter('set-screen-option', 'set_screen_option', 10, 3);
+        $this->add_action('wp_ajax_rua_level_status', 'ajax_set_level_status');
+    }
+
+    /**
+     * Set post type status on AJAX
+     *
+     * @since  3.5
+     * @return void
+     */
+    public function ajax_set_level_status()
+    {
+        if (!isset($_POST['level_id'],$_POST['status'],$_POST['token'])) {
+            wp_send_json_error('400 Bad Request');
+        }
+
+        $level_id = $_POST['level_id'];
+
+        if (!wp_verify_nonce($_POST['token'], '' . $level_id)) {
+            wp_send_json_error('403 Forbidden');
+        }
+
+        if (!current_user_can(RUA_App::CAPABILITY, $level_id)) {
+            wp_send_json_error('401 Unauthorized');
+        }
+
+        $status = filter_var($_POST['status'], FILTER_VALIDATE_BOOLEAN);
+        if ($status) {
+            $data = [
+                'ID'            => $level_id,
+                'post_status'   => RUA_App::STATUS_ACTIVE,
+                'post_date'     => current_time('mysql'),
+                'post_date_gmt' => current_time('mysql', true)
+            ];
+        } else {
+            $data = [
+                'ID'          => $level_id,
+                'post_status' => RUA_Level::STATUS_INACTIVE
+            ];
+        }
+
+        if (!wp_update_post($data)) {
+            wp_send_json_error('409 Conflict');
+        }
+
+        $data['title'] = $status ? __('Active', 'restrict-user-access') : __('Inactive', 'restrict-user-access');
+        //$data['message'] = sprintf(__('Status set to %s'),$data['title']);
+
+        wp_send_json_success($data);
     }
 
     /**
@@ -303,7 +351,13 @@ final class RUA_Level_Overview extends RUA_Admin
     {
         WPCACore::enqueue_scripts_styles(RUA_App::TYPE_RESTRICT);
 
-        $this->enqueue_script('rua/admin/edit', 'edit', ['select2', 'jquery'], '', true);
+        $this->enqueue_script(
+            'rua/admin/edit',
+            'edit',
+            ['select2', 'jquery', 'clipboard'],
+            '',
+            true
+        );
         wp_localize_script('rua/admin/edit', 'RUA', [
             'copy' => __('Copy to clipboard', 'restrict-user-access')
         ]);

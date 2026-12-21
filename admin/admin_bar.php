@@ -172,7 +172,7 @@ class RUA_Admin_Bar
             $level = get_post($data->ID);
             $args[] = [
                 'id'    => $level->ID,
-                'title' => $level->post_title,
+                'title' => $level->post_title === '' ? 'ID:' . $level->ID : $level->post_title,
                 'href'  => get_edit_post_link($level)
             ];
         }

@@ -458,7 +458,61 @@ final class RUA_Level_Edit extends RUA_Admin
         echo '<input form="post" type="text" name="post_title" size="20" value="' . esc_attr($post->post_title) . '" id="title" spellcheck="true" autocomplete="off" placeholder="' . esc_attr__('Add title') . '" />';
         echo '</div>';
 
-        echo '<div class="rua-header-actions">';
+        echo '<div class="rua-header-actions rua-level-header-actions">';
+
+        if ($post->post_status !== 'auto-draft') {
+            $icon = '';
+            switch ($post->post_status) {
+                case RUA_Level::STATUS_ACTIVE:
+                    $deactivate_date = get_post_meta($post->ID, RUA_App::META_PREFIX . 'deactivate_time', true);
+                    if ($deactivate_date) {
+                        $t_time = mysql2date(get_option('date_format'), $deactivate_date);
+
+                        $icon = sprintf(__('Until %s', 'restrict-user-access'), $t_time);
+                    }
+
+                    break;
+                case RUA_Level::STATUS_SCHEDULED:
+                    $t_time = get_post_time(get_option('date_format'), false, $post, true);
+                    $time_diff = time() - get_post_time('G', true, $post);
+
+                    $icon = sprintf(__('Scheduled for %s', 'restrict-user-access'), $t_time);
+
+                    if ($time_diff > 0) {
+                        $icon .= ' ' . __('Missed schedule', 'restrict-user-access') . '!';
+                    }
+
+                    break;
+            }
+
+            echo '<span class="rua-level-status">';
+            echo '<label class="rua-level-status-heading" for="cas-status-' . esc_attr($post->ID) . '">' . esc_html__('Status', 'restrict-user-access') . '</label>';
+            echo ' ';
+            echo '<select class="rua-level-status-select rua-level-status-' . esc_attr($post->post_status) . '"
+                id="cas-status-' . esc_attr($post->ID) . '" form="post" name="post_status"
+                data-status="' . esc_attr($post->post_status) . '" >';
+
+            $status_options = [
+                RUA_Level::STATUS_ACTIVE   => esc_html__('Active', 'restrict-user-access'),
+                RUA_Level::STATUS_INACTIVE => esc_html__('Inactive', 'restrict-user-access'),
+            ];
+            if ($post->post_status === RUA_Level::STATUS_SCHEDULED) {
+                $status_options[RUA_Level::STATUS_SCHEDULED] = esc_html__('Scheduled', 'restrict-user-access');
+            }
+
+            foreach ($status_options as $status => $label) {
+                $disabled = $status === RUA_Level::STATUS_SCHEDULED ? ' disabled' : '';
+                echo '<option value="' . esc_attr($status) . '"' . selected($post->post_status, $status, false) . $disabled . '>' . $label . '</option>';
+            }
+            echo '</select>';
+            echo '</span>';
+
+            if ($icon) {
+                echo ' <span class="dashicons dashicons-clock rua-level-status-date" title="' . esc_attr($icon) . '"></span>';
+                echo '<span class="screen-reader-text rua-level-status-date-text">' . esc_html($icon) . '</span>';
+            }
+        }
+
         echo $button;
         echo '</div>';
         echo '</div>';
@@ -770,8 +824,10 @@ final class RUA_Level_Edit extends RUA_Admin
         $post_data['ping_status'] = 'closed';
         $post_data['post_author'] = get_current_user_id();
         $post_data['post_parent'] = isset($_POST['parent_id']) ? $_POST['parent_id'] : '';
-        $post_data['post_status'] = 'publish';
         $post_data['post_name'] = isset($_POST['post_name']) ? $_POST['post_name'] : '';
+        $post_data['post_status'] = isset($_POST['post_status']) && $_POST['post_status'] === RUA_Level::STATUS_ACTIVE
+            ? RUA_Level::STATUS_ACTIVE
+            : RUA_Level::STATUS_INACTIVE;
 
         $ptype = get_post_type_object($post_data['post_type']);
 
@@ -807,10 +863,17 @@ final class RUA_Level_Edit extends RUA_Admin
 
         WPCACore::enqueue_scripts_styles(RUA_App::TYPE_RESTRICT);
 
-        $this->enqueue_script('rua/admin/edit', 'edit', ['select2', 'jquery'], '', true);
+        $this->enqueue_script(
+            'rua/admin/edit',
+            'edit',
+            ['select2', 'jquery', 'clipboard'],
+            '',
+            true
+        );
         wp_localize_script('rua/admin/edit', 'RUA', [
-            'copy'  => __('Copy to clipboard', 'restrict-user-access'),
-            'nonce' => wp_create_nonce('rua/admin/edit')
+            'copy'          => __('Copy to clipboard', 'restrict-user-access'),
+            'enableConfirm' => __('Are you sure you want to enable this scheduled access level now?', 'restrict-user-access'),
+            'nonce'         => wp_create_nonce('rua/admin/edit')
         ]);
 
         //badgeos compat

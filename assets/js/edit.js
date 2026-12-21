@@ -31,7 +31,42 @@
 			this.capController();
 			this.automationController();
 			this.extensionController();
+			this.statusController();
 			this.handleCopyToClipboard();
+		},
+
+		statusController: function () {
+			$(".rua-level-status").on('change', 'input.rua-level-status-input', function (e) {
+				var $this = $(this),
+					status = $this.is(':checked');
+
+				if ($this.hasClass('rua-level-status-future') && !confirm(RUA.enableConfirm)) {
+					$this.prop('checked', !status);
+					e.preventDefault();
+					return false;
+				}
+
+				$.post(
+					ajaxurl,
+					{
+						'action': 'rua_level_status',
+						'level_id': $this.val(),
+						'token': $this.attr('data-nonce'),
+						'status': status
+					},
+					function (response) {
+						if (response.success) {
+							//change title attr
+							$this.next().attr('title', response.data.title);
+							$this.removeClass('rua-level-status-future');
+							rua_edit.alert.success(response.data.title);
+						} else {
+							alert(response.data);
+							$this.prop('checked', !status);
+						}
+					}
+				);
+			});
 		},
 
 		extensionController: function() {
@@ -430,18 +465,16 @@
 				item.setAttribute('title', RUA.copy);
 				item.style.cursor = 'pointer';
 			});
-			$('body').on("click", ".js-rua-copy", function (e) {
-				try {
-					var text = e.target.dataset.copy;
-					if(typeof text == "undefined") {
-						text = e.target.textContent;
-					}
-					if(text.length) {
-						navigator.clipboard.writeText(text);
-						rua_edit.alert.success(RUA.copy + ': ' + text);
-					}
-				} catch (err) {
+			var clipboard = new ClipboardJS('.js-rua-copy', {
+				text: function(trigger) {
+					var text = trigger.getAttribute('data-copy');
+					return text === null ? trigger.textContent : text;
 				}
+			});
+
+			clipboard.on('success', function(e) {
+				rua_edit.alert.success(RUA.copy + ': ' + e.text);
+				e.clearSelection();
 			});
 		}
 	};
