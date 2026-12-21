@@ -18,6 +18,7 @@ class PostType implements HookSubscriberInterface
     public function subscribe(HookService $service): void
     {
         $service->add_action('init', $this->create_restrict_type(...), 99);
+        $service->add_filter('wp_insert_post_data', $this->prevent_deactivating_extended_level(...), 10, 4);
         $service->add_filter('get_edit_post_link', $this->get_edit_post_link(...), 10, 3);
         $service->add_filter('get_delete_post_link', $this->get_delete_post_link(...), 10, 3);
         $service->add_filter('pre_wp_update_comment_count_now', $this->update_member_count(...), 10, 3);
@@ -182,5 +183,39 @@ class PostType implements HookSubscriberInterface
             '_menu_item_level',
             $post_id,
         ));
+    }
+
+    public function prevent_deactivating_extended_level(array $data, array $postarr, array $unsanitized_postarr, bool $update): array
+    {
+        if ($update !== true) {
+            return $data;
+        }
+
+        if (($data['post_type'] ?? null) !== self::NAME) {
+            return $data;
+        }
+
+        if (($data['post_status'] ?? null) === \RUA_Level::STATUS_ACTIVE) {
+            return $data;
+        }
+
+        $level = get_post($postarr['ID'] ?? 0);
+        if ($level === null || $level->post_type !== self::NAME || $level->post_status !== \RUA_Level::STATUS_ACTIVE) {
+            return $data;
+        }
+
+        $extended_levels = get_posts([
+            'post_type'   => self::NAME,
+            'post_parent' => $level->ID,
+            'post_status' => 'any',
+            'numberposts' => 1,
+            'fields'      => 'ids',
+        ]);
+
+        if ($extended_levels !== []) {
+            $data['post_status'] = $level->post_status;
+        }
+
+        return $data;
     }
 }

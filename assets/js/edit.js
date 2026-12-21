@@ -61,7 +61,7 @@
 							$this.removeClass('rua-level-status-future');
 							rua_edit.alert.success(response.data.title);
 						} else {
-							alert(response.data);
+							rua_edit.alert.failure(response.data);
 							$this.prop('checked', !status);
 						}
 					}

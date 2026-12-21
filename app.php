@@ -422,10 +422,22 @@ final class RUA_App
             case 'level':
                 $level_links = [];
                 foreach (rua_get_user($user_id)->level_memberships() as $membership) {
+                    $level_title = $membership->level()->get_title();
+                    $status_label = $membership->is_active()
+                        ? __('Active', 'restrict-user-access')
+                        : __('Inactive', 'restrict-user-access');
+                    $accessibility_label = sprintf(
+                        __('Access level %1$s: %2$s', 'restrict-user-access'),
+                        $level_title,
+                        $status_label
+                    );
                     $level_links[] = sprintf(
-                        '<a href="%s">%s%s</a>',
-                        get_edit_post_link($membership->get_level_id()),
-                        $membership->level()->get_title(),
+                        '<a class="rua-badge %s" href="%s" title="%s" aria-label="%s">%s%s</a>',
+                        $membership->is_active() ? 'rua-badge-success' : 'rua-badge-danger',
+                        esc_url(get_edit_post_link($membership->get_level_id())),
+                        esc_attr($accessibility_label),
+                        esc_attr($accessibility_label),
+                        esc_html($level_title),
                         !$membership->is_active() ? ' (' . $membership->get_status() . ') ' : ''
                     );
                 }
@@ -438,16 +450,21 @@ final class RUA_App
     }
 
     /**
-     * @param int $level_id
+     * @param int  $level_id
+     * @param bool $active_only Whether to return only active ancestors
      *
      * @return int[]
      */
-    public function get_level_extends($level_id)
+    public function get_level_extends($level_id, bool $active_only = false)
     {
         $levels = [];
+        $all_levels = $active_only ? $this->get_levels() : [];
         while (isset($this->level_extends_map[$level_id])) {
             $level_id = $this->level_extends_map[$level_id];
-            $levels[] = $level_id;
+            if (!$active_only || (isset($all_levels[$level_id])
+                && $all_levels[$level_id]->post_status === RUA_Level::STATUS_ACTIVE)) {
+                $levels[] = $level_id;
+            }
         }
         return $levels;
     }
@@ -550,6 +567,15 @@ final class RUA_App
     public function load_admin_scripts($hook)
     {
         $current_screen = get_current_screen();
+
+        if ($current_screen->id === 'users') {
+            wp_enqueue_style(
+                'rua/admin/style',
+                plugins_url('assets/css/style.css', __FILE__),
+                [],
+                self::PLUGIN_VERSION
+            );
+        }
 
         if ($current_screen->id == 'nav-menus' || $current_screen->id == 'user-edit' || $current_screen->id == 'profile') {
             //todo: enqueue automatically in wpcacore

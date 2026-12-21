@@ -575,6 +575,10 @@ final class RUA_Level_Edit extends RUA_Admin
                 check_admin_referer('update-post_' . $post_id);
 
                 $post_id = $this->update_level();
+                $status_blocked = !is_wp_error($post_id)
+                    && $post->post_status === RUA_Level::STATUS_ACTIVE
+                    && (!isset($_POST['post_status']) || $_POST['post_status'] !== RUA_Level::STATUS_ACTIVE)
+                    && get_post_status($post_id) === RUA_Level::STATUS_ACTIVE;
 
                 // Session cookie flag that the post was saved
                 if (isset($_COOKIE['wp-saving-post']) && $_COOKIE['wp-saving-post'] === $post_id . '-check') {
@@ -592,6 +596,9 @@ final class RUA_Level_Edit extends RUA_Admin
                     $message = 2;
                 } else {
                     $message = 1;
+                }
+                if ($status_blocked) {
+                    $message .= ',5';
                 }
 
                 $sendback = add_query_arg([
@@ -692,24 +699,46 @@ final class RUA_Level_Edit extends RUA_Admin
 
     private function handle_action_message(WP_Post $post)
     {
-        $message_number = isset($_GET['message']) ? absint($_GET['message']) : null;
-        if ($message_number === null) {
+        $message_numbers = isset($_GET['message']) && is_string($_GET['message'])
+            ? array_map('absint', explode(',', wp_unslash($_GET['message'])))
+            : [];
+        if ($message_numbers === []) {
             return;
         }
 
         $messages = [
-            1 => __('Access level updated.', 'restrict-user-access'),
-            2 => __('Access level activated.', 'restrict-user-access'),
-            3 => sprintf(
-                __('Access level scheduled for: <strong>%1$s</strong>.', 'restrict-user-access'),
-                // translators: Publish box date format, see http://php.net/date
-                date_i18n(__('M j, Y @ G:i'), strtotime($post->post_date))
-            ),
-            4 => __('Access level draft updated.', 'restrict-user-access'),
+            'success' => [
+                'id'       => 'message',
+                'class'    => 'updated notice notice-success',
+                'messages' => [
+                    1 => __('Access level updated.', 'restrict-user-access'),
+                    2 => __('Access level activated.', 'restrict-user-access'),
+                    3 => sprintf(
+                        __('Access level scheduled for: <strong>%1$s</strong>.', 'restrict-user-access'),
+                        // translators: Publish box date format, see http://php.net/date
+                        date_i18n(__('M j, Y @ G:i'), strtotime($post->post_date))
+                    ),
+                    4 => __('Access level draft updated.', 'restrict-user-access'),
+                ],
+            ],
+            'warning' => [
+                'id'       => '',
+                'class'    => 'notice notice-warning',
+                'messages' => [
+                    5 => __('Access level could not be deactivated because another access level extends it.', 'restrict-user-access'),
+                ],
+            ],
         ];
 
-        if (isset($messages[$message_number])) {
-            echo '<div id="message" class="updated notice notice-success is-dismissible"><p>' . $messages[$message_number] . '</p></div>';
+        foreach ($messages as $message_group) {
+            foreach (array_unique($message_numbers) as $message_number) {
+                if (isset($message_group['messages'][$message_number])) {
+                    echo '<div' . ($message_group['id'] !== '' ? ' id="' . $message_group['id'] . '"' : '')
+                        . ' class="' . $message_group['class'] . ' is-dismissible"><p>'
+                        . $message_group['messages'][$message_number]
+                        . '</p></div>';
+                }
+            }
         }
     }
 

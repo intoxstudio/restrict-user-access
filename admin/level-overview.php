@@ -71,6 +71,13 @@ final class RUA_Level_Overview extends RUA_Admin
             wp_send_json_error('409 Conflict');
         }
 
+        if (get_post_status($level_id) !== $data['post_status']) {
+            $message = $status
+                ? __('Access level could not be activated', 'restrict-user-access')
+                : __('Access level could not be deactivated because another level extends it', 'restrict-user-access');
+            wp_send_json_error($message);
+        }
+
         $data['title'] = $status ? __('Active', 'restrict-user-access') : __('Inactive', 'restrict-user-access');
         //$data['message'] = sprintf(__('Status set to %s'),$data['title']);
 

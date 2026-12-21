@@ -490,7 +490,7 @@ class RUA_Level_List_Table extends WP_List_Table
         echo $title;
 
         if ($post->post_parent && isset($this->extended_levels[$post->post_parent])) {
-            echo '<em>' . sprintf('extends %s', $this->extended_levels[$post->post_parent]->post_title) . '</em>';
+            echo ' <em>' . sprintf('extends %s', $this->extended_levels[$post->post_parent]->post_title) . '</em>';
         }
 
         if ($can_edit_post && $post->post_status != 'trash') {
