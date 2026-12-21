@@ -1,4 +1,5 @@
 <?php
+
 /**
  * @package Restrict User Access
  * @author Joachim Jensen <joachim@dev.institute>
@@ -14,7 +15,6 @@ defined('ABSPATH') || exit;
  */
 class RUA_Walker_Nav_Menu_Edit extends Walker_Nav_Menu_Edit
 {
-
     /**
      * Start the element output. Add action to get custom fields
      *
@@ -36,6 +36,7 @@ class RUA_Walker_Nav_Menu_Edit extends Walker_Nav_Menu_Edit
             $item_output
         );
     }
+
     /**
      * Get custom fields
      *

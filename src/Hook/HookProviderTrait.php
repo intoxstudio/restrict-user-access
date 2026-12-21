@@ -2,6 +2,8 @@
 
 namespace RestrictUserAccess\Hook;
 
+use RestrictUserAccess\Support\Utility\Arr;
+
 /**
  * Trait HookProviderTrait
  *
@@ -16,7 +18,7 @@ trait HookProviderTrait
      */
     public function registerHooks($subscribers): void
     {
-        if (empty($subscribers)) {
+        if (Arr::empty($subscribers)) {
             return;
         }
 

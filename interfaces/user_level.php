@@ -1,4 +1,5 @@
 <?php
+
 /**
  * @package Restrict User Access
  * @author Joachim Jensen <joachim@dev.institute>

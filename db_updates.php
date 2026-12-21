@@ -1,4 +1,5 @@
 <?php
+
 /**
  * @package Restrict User Access
  * @author Joachim Jensen <joachim@dev.institute>
@@ -27,7 +28,7 @@ function rua_update_to_28()
 {
     //migrate "New User Default Level" setting to automator
     $level_id = get_option('rua-registration-level', 0);
-    if(empty($level_id)) {
+    if (empty($level_id)) {
         return true;
     }
 
@@ -49,12 +50,12 @@ function rua_update_to_27()
 {
     global $wpdb;
     $entities = $wpdb->get_results("SELECT c.comment_post_ID, c.comment_ID FROM $wpdb->comments c LEFT JOIN $wpdb->users u ON c.user_id = u.ID WHERE c.comment_type = 'rua_member' AND u.ID IS NULL");
-    if(empty($entities)) {
+    if (empty($entities)) {
         return true;
     }
 
     wp_defer_comment_counting(true);
-    foreach($entities as $entity) {
+    foreach ($entities as $entity) {
         $wpdb->query($wpdb->prepare("UPDATE $wpdb->comments SET comment_type = 'rua_member_bkup' where comment_ID = %d", $entity->comment_ID));
         wp_update_comment_count($entity->comment_post_ID);
     }

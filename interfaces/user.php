@@ -1,4 +1,5 @@
 <?php
+
 /**
  * @package Restrict User Access
  * @author Joachim Jensen <joachim@dev.institute>
@@ -8,7 +9,6 @@
 
 interface RUA_User_Interface
 {
-
     /**
      * @since  1.1
      * @return int

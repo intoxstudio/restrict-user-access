@@ -32,21 +32,21 @@ abstract class AbstractAutomator
         }
 
         $post_type = get_post_type_object(PostType::NAME);
-        if (!current_user_can($post_type->cap->edit_posts)) {
+        if (!current_user_can($post_type?->cap?->edit_posts)) {
             wp_die();
         }
 
         $response = $this->search_content(
             $_POST['search'] ?? null,
             isset($_POST['paged']) ? (int) $_POST['paged'] : 1,
-            isset($_POST['limit']) ? (int) $_POST['limit'] : 20
+            isset($_POST['limit']) ? (int) $_POST['limit'] : 20,
         );
 
         $fix_response = [];
         foreach ($response as $id => $title) {
             $fix_response[] = [
                 'id'   => $id,
-                'text' => $title
+                'text' => $title,
             ];
         }
 

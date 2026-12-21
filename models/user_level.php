@@ -1,4 +1,5 @@
 <?php
+
 /**
  * @package Restrict User Access
  * @author Joachim Jensen <joachim@dev.institute>
@@ -8,9 +9,9 @@
 
 class RUA_User_Level implements RUA_User_Level_Interface
 {
-    const ENTITY_TYPE = 'rua_member';
-    const STATUS_ACTIVE = 'active';
-    const STATUS_EXPIRED = 'expired';
+    public const ENTITY_TYPE = 'rua_member';
+    public const STATUS_ACTIVE = 'active';
+    public const STATUS_EXPIRED = 'expired';
 
     /** @var RUA_User_Interface */
     private $user;

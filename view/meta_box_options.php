@@ -28,7 +28,7 @@ $duration_val = $duration_arr ? $duration_arr['unit'] : 'day';
 
 ?>
 
-<table class="form-table rua-form-table" width="100%"><tbody>
+<table class="form-table rua-form-table" width="100%" style="margin-bottom: 0;"><tbody>
 	<tr>
 		<td scope="row"><?php _e('Extend Level', 'restrict-user-access') ?></td>
 		<td>
@@ -36,7 +36,8 @@ $duration_val = $duration_arr ? $duration_arr['unit'] : 'day';
 		</td>
 	</tr>
 	<tr>
-		<td scope="row"><?php $setting = $metadata->get('handle'); echo $setting->get_title(); ?></td>
+		<td scope="row"><?php $setting = $metadata->get('handle');
+echo $setting->get_title(); ?></td>
 		<td>
 <?php
 echo RUA_Level_Edit::form_field($setting);
@@ -65,19 +66,22 @@ echo '</select>' . "\n";
 		</td>
 	</tr>
 	<tr>
-		<td scope="row"><?php $setting = $metadata->get('default_access'); echo $setting->get_title(); ?></td>
+		<td scope="row"><?php $setting = $metadata->get('default_access');
+echo $setting->get_title(); ?></td>
 		<td>
 			<?php echo RUA_Level_Edit::form_field($setting, 'cae-toggle-neg'); ?>
 		</td>
 	</tr>
     <tr>
-        <td scope="row"><?php $setting = $metadata->get('admin_access'); echo $setting->get_title(); ?></td>
+        <td scope="row"><?php $setting = $metadata->get('admin_access');
+echo $setting->get_title(); ?></td>
         <td>
             <?php echo RUA_Level_Edit::form_field($setting, 'cae-toggle-neg'); ?>
         </td>
     </tr>
     <tr>
-        <td scope="row"><?php $setting = $metadata->get('hide_admin_bar'); echo $setting->get_title(); ?></td>
+        <td scope="row"><?php $setting = $metadata->get('hide_admin_bar');
+echo $setting->get_title(); ?></td>
         <td>
             <?php echo RUA_Level_Edit::form_field($setting); ?>
         </td>
@@ -92,3 +96,7 @@ echo '</select>' . "\n";
 	</tr>
 <?php endif; ?>
 </tbody></table>
+
+<div class="notice notice-info inline" style="margin-top: 12px;">
+	<p><?php _e('Administrators retain access to all content and the admin area.', 'restrict-user-access') ?></p>
+</div>

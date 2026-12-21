@@ -4,7 +4,7 @@ namespace RestrictUserAccess\Module;
 
 use RestrictUserAccess\Hook\HookService;
 use RestrictUserAccess\Hook\HookSubscriberInterface;
-use RestrictUserAccess\Repository\SettingRepositoryInterface;
+use RestrictUserAccess\Support\Utility\Str;
 
 /**
  * Class AdminAccess
@@ -20,12 +20,7 @@ class AdminAccess implements HookSubscriberInterface
             $service->add_action('auth_redirect', $this->authorize_admin_access(...));
         }
 
-        $service->add_filter(
-            'login_redirect',
-            $this->admin_login_redirect(...),
-            10,
-            3
-        );
+        $service->add_filter('login_redirect', $this->admin_login_redirect(...), 10, 3);
     }
 
     /**
@@ -43,7 +38,7 @@ class AdminAccess implements HookSubscriberInterface
         }
 
         $user_levels = $rua_user->get_level_ids();
-        if (empty($user_levels)) {
+        if ($user_levels === []) {
             return;
         }
 
@@ -64,7 +59,7 @@ class AdminAccess implements HookSubscriberInterface
 
     public function admin_login_redirect($redirect_to, $requested_redirect_to, $user)
     {
-        $intercept = empty($redirect_to) || str_contains($redirect_to, 'wp-admin');
+        $intercept = Str::empty($redirect_to) || str_contains($redirect_to, 'wp-admin');
         if (!$intercept) {
             return $redirect_to;
         }
@@ -75,7 +70,7 @@ class AdminAccess implements HookSubscriberInterface
         }
 
         $user_levels = $rua_user->get_level_ids();
-        if (empty($user_levels)) {
+        if ($user_levels === []) {
             return $redirect_to;
         }
 

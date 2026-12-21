@@ -17,7 +17,7 @@ class LevelRepository extends AbstractRepository implements LevelRepositoryInter
     public function find($id): ?\RUA_Level
     {
         $wp_entity = \WP_Post::get_instance($id);
-        if (!($wp_entity instanceof \WP_Post)) {
+        if (!$wp_entity instanceof \WP_Post) {
             return null;
         }
         return new RUA_Level($wp_entity);

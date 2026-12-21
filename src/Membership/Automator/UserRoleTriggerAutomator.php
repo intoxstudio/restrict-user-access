@@ -2,6 +2,8 @@
 
 namespace RestrictUserAccess\Membership\Automator;
 
+use RestrictUserAccess\Support\Utility\Str;
+
 class UserRoleTriggerAutomator extends AbstractAutomator
 {
     protected $type = AbstractAutomator::TYPE_TRIGGER;
@@ -26,14 +28,21 @@ class UserRoleTriggerAutomator extends AbstractAutomator
      */
     public function add_callback(): void
     {
-        add_action('set_user_role', function ($user_id, $role, $old_roles): void {
-            $user = rua_get_user($user_id);
-            foreach ($this->get_level_data() as $level_id => $level_roles) {
-                if (in_array($role, $level_roles)) {
+        add_action(
+            'set_user_role',
+            function ($user_id, $role, $old_roles): void {
+                $user = rua_get_user($user_id);
+                foreach ($this->get_level_data() as $level_id => $level_roles) {
+                    if (!in_array($role, $level_roles, true)) {
+                        continue;
+                    }
+
                     $user->add_level($level_id);
                 }
-            }
-        }, 10, 3);
+            },
+            10,
+            3,
+        );
     }
 
     /**
@@ -43,20 +52,20 @@ class UserRoleTriggerAutomator extends AbstractAutomator
     public function search_content($term, $page, $limit): array
     {
         $roles = get_editable_roles();
-        uasort($roles, fn($a, $b): int => $a['name'] <=> $b['name']);
+        uasort($roles, static fn ($a, $b): int => $a['name'] <=> $b['name']);
 
         $i = 0;
         $offset = ($page - 1) * $limit;
         $list = [];
         foreach ($roles as $id => $role) {
-            if (!empty($term) && stripos($role['name'], $term) === false) {
+            if (!Str::empty($term) && stripos($role['name'], $term) === false) {
                 continue;
             }
             $i++;
             if ($i <= $offset) {
                 continue;
             }
-            if ($i > $limit + $offset) {
+            if ($i > ($limit + $offset)) {
                 break;
             }
             $list[$id] = $role['name'];

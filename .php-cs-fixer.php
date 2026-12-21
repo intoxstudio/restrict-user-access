@@ -1,7 +1,10 @@
 <?php
 
+use PhpCsFixer\Finder;
+
 return (new PhpCsFixer\Config())
     ->setUnsupportedPhpVersionAllowed(true)
+    ->setFinder((new Finder())->in(__DIR__)->exclude('lib'))
     ->setRules([
         '@PSR12'                       => true,
         'array_indentation'            => true,

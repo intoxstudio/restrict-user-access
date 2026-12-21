@@ -20,7 +20,7 @@ class Container implements ContainerInterface
     public function get($id)
     {
         if (!$this->has($id)) {
-            throw new \Exception("Service '$id' not found in the container.");
+            throw new \Exception("Service '{$id}' not found in the container.");
         }
 
         if (isset($this->singletons[$id])) {

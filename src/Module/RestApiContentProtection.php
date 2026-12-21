@@ -14,18 +14,15 @@ use RestrictUserAccess\Repository\SettingRepositoryInterface;
  */
 class RestApiContentProtection implements HookSubscriberInterface
 {
-    public function __construct(private readonly SettingRepositoryInterface $settingRepository)
-    {
+    public function __construct(
+        private readonly SettingRepositoryInterface $settingRepository,
+    ) {
     }
 
+    #[\Override]
     public function subscribe(HookService $service): void
     {
-        $service->add_filter(
-            'rest_pre_dispatch',
-            $this->rest_api_access(...),
-            10,
-            3
-        );
+        $service->add_filter('rest_pre_dispatch', $this->rest_api_access(...), 10, 3);
     }
 
     public function rest_api_access($result, \WP_REST_Server $server, \WP_REST_Request $request)
@@ -39,7 +36,7 @@ class RestApiContentProtection implements HookSubscriberInterface
             return null;
         }
 
-        if (! $this->settingRepository->get_bool('rua_rest_api_access', true)) {
+        if (!$this->settingRepository->get_bool('rua_rest_api_access', true)) {
             return null;
         }
 
@@ -55,13 +52,9 @@ class RestApiContentProtection implements HookSubscriberInterface
 
         foreach ($this->restricted_rest_routes() as $restricted_route) {
             if ($route === $this->normalize_rest_route($restricted_route)) {
-                return new \WP_Error(
-                    'rest_forbidden',
-                    __('Sorry, you are not allowed to do that.'),
-                    [
-                        'status' => rest_authorization_required_code(),
-                    ]
-                );
+                return new \WP_Error('rest_forbidden', __('Sorry, you are not allowed to do that.'), [
+                    'status' => rest_authorization_required_code(),
+                ]);
             }
         }
 

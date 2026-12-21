@@ -7,7 +7,6 @@ use RestrictUserAccess\Container\ContainerInterface;
 use RestrictUserAccess\Level\LevelProvider;
 use RestrictUserAccess\Membership\MembershipProvider;
 use RestrictUserAccess\Provider\ProviderInterface;
-use RestrictUserAccess\Support\InstanceTrait;
 
 /**
  * Class Application
@@ -17,8 +16,6 @@ use RestrictUserAccess\Support\InstanceTrait;
  */
 class Application extends Container implements ContainerInterface
 {
-    use InstanceTrait;
-
     protected $providers = [
         CoreProvider::class,
         LevelProvider::class,

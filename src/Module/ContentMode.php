@@ -16,8 +16,9 @@ class ContentMode implements HookSubscriberInterface
 {
     private array $handled_content_ids = [];
 
-    public function __construct(private readonly SettingRepositoryInterface  $settingRepository)
-    {
+    public function __construct(
+        private readonly SettingRepositoryInterface $settingRepository,
+    ) {
     }
 
     public function subscribe(HookService $service): void
@@ -26,14 +27,8 @@ class ContentMode implements HookSubscriberInterface
             return;
         }
 
-        $service->add_action(
-            'wp',
-            $this->init(...)
-        );
-        $service->add_filter(
-            'rest_api_init',
-            $this->init_rest(...)
-        );
+        $service->add_action('wp', $this->init(...));
+        $service->add_filter('rest_api_init', $this->init_rest(...));
     }
 
     public function init(): void
@@ -47,7 +42,7 @@ class ContentMode implements HookSubscriberInterface
         $this->add_content_filters();
     }
 
-    public function init_rest(\WP_Rest_Server $wp_rest_server): void
+    public function init_rest(\WP_REST_Server $wp_rest_server): void
     {
         if (!$this->is_enabled()) {
             return;
@@ -64,7 +59,7 @@ class ContentMode implements HookSubscriberInterface
      */
     public function restrict_the_content($content)
     {
-        if(doing_filter('get_the_excerpt')) {
+        if (doing_filter('get_the_excerpt')) {
             return $content;
         }
 

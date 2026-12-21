@@ -1,4 +1,5 @@
 <?php
+
 /**
  * @package Restrict User Access
  * @author Joachim Jensen <joachim@dev.institute>
@@ -412,9 +413,9 @@ final class RUA_Level_Edit extends RUA_Admin
 
             $title = $post_type_object->labels->edit_item;
 
-        /**
-         * New Mode
-         */
+            /**
+             * New Mode
+             */
         } else {
             if (!current_user_can($post_type_object->cap->edit_posts) || !current_user_can($post_type_object->cap->create_posts)) {
                 wp_die(

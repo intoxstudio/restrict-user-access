@@ -4,7 +4,6 @@ namespace RestrictUserAccess\Module;
 
 use RestrictUserAccess\Hook\HookService;
 use RestrictUserAccess\Hook\HookSubscriberInterface;
-use RestrictUserAccess\Repository\SettingRepositoryInterface;
 
 /**
  * Class AdminBar
@@ -20,11 +19,7 @@ class AdminBar implements HookSubscriberInterface
             return;
         }
 
-        $service->add_filter(
-            'show_admin_bar',
-            $this->show_admin_toolbar(...),
-            99
-        );
+        $service->add_filter('show_admin_bar', $this->show_admin_toolbar(...), 99);
     }
 
     /**
@@ -41,7 +36,7 @@ class AdminBar implements HookSubscriberInterface
         }
 
         $levels = $user->get_level_ids();
-        if (empty($levels)) {
+        if ($levels === []) {
             return $show;
         }
 

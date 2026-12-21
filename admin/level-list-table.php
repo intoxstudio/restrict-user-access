@@ -130,7 +130,7 @@ class RUA_Level_List_Table extends WP_List_Table
         $redirect_metadata = RUA_App::instance()->level_manager->metadata()->get('page');
         foreach ($this->items as $post) {
             $redirect_post = $redirect_metadata->get_data($post->ID);
-            if(is_numeric($redirect_post)) {
+            if (is_numeric($redirect_post)) {
                 $redirect_ids[] = $redirect_post;
             }
             if ($post->post_parent) {
@@ -569,7 +569,7 @@ class RUA_Level_List_Table extends WP_List_Table
 
             echo $action->get_list_data($post->ID) . ': ';
 
-            if($page === '') {
+            if ($page === '') {
                 echo __('Front Page');
             } elseif (is_numeric($page)) {
                 if (isset($this->redirect_posts[$page])) {

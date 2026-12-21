@@ -34,32 +34,39 @@ class WooProductTriggerAutomator extends AbstractAutomator
      */
     public function add_callback(): void
     {
-        add_action('woocommerce_order_status_completed', function ($order_id, $order): void {
-            if (empty($order->get_user_id())) {
-                return;
-            }
+        add_action(
+            'woocommerce_order_status_completed',
+            function ($order_id, $order): void {
+                if (empty($order->get_user_id())) {
+                    return;
+                }
 
-            $user = rua_get_user($order->get_user_id());
+                $user = rua_get_user($order->get_user_id());
 
-            $product_ids = [];
-            foreach ($order->get_items() as $item) {
-                $product_ids[$item->get_product_id()] = 1;
-            }
+                $product_ids = [];
+                foreach ($order->get_items() as $item) {
+                    $product_ids[$item->get_product_id()] = 1;
+                }
 
-            foreach ($this->get_level_data() as $level_id => $level_product_ids) {
-                foreach ($level_product_ids as $level_product_id) {
-                    if (isset($product_ids[$level_product_id])) {
+                foreach ($this->get_level_data() as $level_id => $level_product_ids) {
+                    foreach ($level_product_ids as $level_product_id) {
+                        if (!isset($product_ids[$level_product_id])) {
+                            continue;
+                        }
+
                         if ($user->add_level($level_id)) {
                             $order->add_order_note(sprintf(
                                 __('Restrict User Access membership created (Level ID: %s)', 'restrict-user-access'),
-                                $level_id
+                                $level_id,
                             ));
                         }
                         break;
                     }
                 }
-            }
-        }, 10, 2);
+            },
+            10,
+            2,
+        );
     }
 
     /**
@@ -70,7 +77,7 @@ class WooProductTriggerAutomator extends AbstractAutomator
     {
         $params = [
             'post_type'              => 'product',
-            'post_status'            => ['publish','private','future','draft'],
+            'post_status'            => ['publish', 'private', 'future', 'draft'],
             'orderby'                => 'title',
             'order'                  => 'ASC',
             'paged'                  => $page,
@@ -78,7 +85,7 @@ class WooProductTriggerAutomator extends AbstractAutomator
             'ignore_sticky_posts'    => true,
             'update_post_term_cache' => false,
             'suppress_filters'       => true,
-            'no_found_rows'          => false
+            'no_found_rows'          => false,
         ];
         if (!empty($term)) {
             $params['s'] = $term;

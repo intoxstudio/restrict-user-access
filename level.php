@@ -1,4 +1,5 @@
 <?php
+
 /**
  * @package Restrict User Access
  * @author Joachim Jensen <joachim@dev.institute>
@@ -213,8 +214,7 @@ final class RUA_Level_Manager
                  * do not save if:
                  * - value is equal to inherited
                  * - no inherited value and unsetting
-                 */
-                elseif (isset($inherited_caps[$name]) ? $inherited_caps[$name] == $cap
+                 */ elseif (isset($inherited_caps[$name]) ? $inherited_caps[$name] == $cap
                     : $cap == -1) {
                     unset($value[$name]);
                 }

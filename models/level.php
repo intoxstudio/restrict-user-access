@@ -1,4 +1,5 @@
 <?php
+
 /**
  * @package Restrict User Access
  * @author Joachim Jensen <joachim@dev.institute>
@@ -8,9 +9,9 @@
 
 class RUA_Level implements RUA_Level_Interface
 {
-    const STATUS_ACTIVE = 'publish';
-    const STATUS_INACTIVE = 'draft';
-    const STATUS_SCHEDULED = 'future';
+    public const STATUS_ACTIVE = 'publish';
+    public const STATUS_INACTIVE = 'draft';
+    public const STATUS_SCHEDULED = 'future';
 
     /**
      * @var WP_Post

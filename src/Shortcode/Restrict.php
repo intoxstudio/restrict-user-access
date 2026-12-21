@@ -14,7 +14,7 @@ class Restrict implements ShortcodeInterface
     {
         return [
             'restrict',
-            'restrict-inner'
+            'restrict-inner',
         ];
     }
 
@@ -25,12 +25,16 @@ class Restrict implements ShortcodeInterface
             return do_shortcode($content);
         }
 
-        $a = shortcode_atts([
-            'role'      => '',
-            'level'     => '',
-            'page'      => 0,
-            'drip_days' => 0
-        ], $atts, 'restrict');
+        $a = shortcode_atts(
+            [
+                'role'      => '',
+                'level'     => '',
+                'page'      => 0,
+                'drip_days' => 0,
+            ],
+            $atts,
+            'restrict',
+        );
 
         $has_access = false;
         $legacy_app = \RUA_App::instance();
@@ -51,7 +55,7 @@ class Restrict implements ShortcodeInterface
                     if ($level->post_name != $level_name) {
                         $has_access = !isset($user_levels[$level->ID]);
                     } elseif (isset($user_levels[$level->ID])) {
-                        $drip = (int)$a['drip_days'];
+                        $drip = (int) $a['drip_days'];
                         if ($drip > 0 && $user->has_level($level->ID)) {
                             //@todo if extended level drips content, use start date
                             //of level user is member of
@@ -62,7 +66,7 @@ class Restrict implements ShortcodeInterface
                                     'rua/auth/content-drip',
                                     time() <= $drip_time,
                                     $user,
-                                    $level->ID
+                                    $level->ID,
                                 );
                                 if ($should_drip) {
                                     continue;
