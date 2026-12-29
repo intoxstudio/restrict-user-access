@@ -187,7 +187,7 @@ class PostType implements HookSubscriberInterface
 
     public function prevent_deactivating_extended_level(array $data, array $postarr, array $unsanitized_postarr, bool $update): array
     {
-        if ($update !== true) {
+        if (!$update) {
             return $data;
         }
 

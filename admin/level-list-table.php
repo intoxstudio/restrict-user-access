@@ -317,17 +317,26 @@ class RUA_Level_List_Table extends WP_List_Table
     {
         $actions = [];
 
-        if (current_user_can($this->restrict_post_type->cap->edit_posts)) {
-            if ($this->is_trash) {
+        if ($this->is_trash) {
+            if (current_user_can($this->restrict_post_type->cap->edit_posts)) {
                 $actions['untrash'] = __('Restore');
             }
-        }
-
-        if (current_user_can($this->restrict_post_type->cap->delete_posts)) {
-            if ($this->is_trash || !EMPTY_TRASH_DAYS) {
+            if (current_user_can($this->restrict_post_type->cap->delete_posts)) {
                 $actions['delete'] = __('Delete Permanently');
-            } else {
-                $actions['trash'] = __('Move to Trash');
+            }
+        } else {
+            if (current_user_can($this->restrict_post_type->cap->edit_posts)) {
+                if (current_user_can($this->restrict_post_type->cap->publish_posts)) {
+                    $actions['activate'] = __('Activate', 'restrict-user-access');
+                }
+                $actions['deactivate'] = __('Deactivate', 'restrict-user-access');
+            }
+            if (current_user_can($this->restrict_post_type->cap->delete_posts)) {
+                if (EMPTY_TRASH_DAYS > 0) {
+                    $actions['trash'] = __('Move to Trash');
+                } else {
+                    $actions['delete'] = __('Delete Permanently');
+                }
             }
         }
 
@@ -657,13 +666,6 @@ class RUA_Level_List_Table extends WP_List_Table
         switch ($level->post_status) {
             case RUA_App::STATUS_ACTIVE:
                 $status = __('Active', 'restrict-user-access');
-                $deactivate_date = get_post_meta($level->ID, RUA_App::META_PREFIX . 'deactivate_time', true);
-                if ($deactivate_date) {
-                    $t_time = mysql2date(get_option('date_format'), $deactivate_date);
-
-                    $icon = sprintf(__('Until %s', 'restrict-user-access'), $t_time);
-                }
-
                 break;
             case RUA_App::STATUS_SCHEDULED:
                 $status = __('Scheduled', 'restrict-user-access');

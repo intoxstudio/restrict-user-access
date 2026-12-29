@@ -13,7 +13,7 @@ class UserRoleTraitAutomator extends UserRoleTriggerAutomator
      */
     public function get_description()
     {
-        return __('Include user for as long as they are');
+        return __('Include visitor for as long as they are');
     }
 
     /**

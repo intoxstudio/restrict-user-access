@@ -39,9 +39,11 @@ $duration_val = $duration_arr ? $duration_arr['unit'] : 'day';
 		<td scope="row"><?php $setting = $metadata->get('handle');
 echo $setting->get_title(); ?></td>
 		<td>
+            <div class="rua-non-member-action">
 <?php
 echo RUA_Level_Edit::form_field($setting);
 echo '<div><select name="page" class="js-rua-page" data-tags="1" data-rua-url="' . get_site_url() . '">';
+echo '<option value=""' . (empty($action_page) ? ' selected="selected"' : '') . '>' . esc_html__('Front Page', 'restrict-user-access') . '</option>';
 if (is_numeric($action_page)) {
     $page = get_post($action_page);
     echo '<option value="' . $page->ID . '" selected="selected">' . $page->post_title . '</option>';
@@ -50,6 +52,10 @@ if (is_numeric($action_page)) {
 }
 echo '</select></div>';
 ?>
+                </div>
+                <div class="notice notice-info notice-alt inline">
+                    <p><?php _e('The selected page will be accessible to visitors, regardless of Access Conditions.', 'restrict-user-access'); ?></p>
+                </div>
 		</td>
 	</tr>
 	<tr>

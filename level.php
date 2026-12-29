@@ -275,7 +275,7 @@ final class RUA_Level_Manager
     {
         //fix wp bug that allows pagename and page_id to point to different items
         $queried_object = get_queried_object();
-        if ($queried_object instanceof WP_Post && is_singular() && wpca_main_post()->ID !== $queried_object->ID) {
+        if ($queried_object instanceof WP_Post && is_singular() && !in_array(wpca_main_post()->ID, [0, $queried_object->ID])) {
             wp_redirect(get_permalink($queried_object->ID), 301);
             exit;
         }

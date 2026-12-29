@@ -9,7 +9,7 @@
  * Plugin Name:       Restrict User Access
  * Plugin URI:        https://dev.institute/wordpress-memberships/
  * Description:       Easily restrict content and contexts to provide exclusive access for specific Access Levels.
- * Version:           2.8.5
+ * Version:           2.9
  * Author:            DEV Institute
  * Author URI:        https://dev.institute
  * Requires at least: 6.1
@@ -54,9 +54,6 @@ $legacy_files = [
     'models/user_level.php',
     'admin/admin.php',
     'admin/admin_bar.php',
-    'admin/access-gate-list-table.php',
-    'admin/access-gate-usage-list-table.php',
-    'admin/access-gate.php',
     'admin/level-list-table.php',
     'admin/level-overview.php',
     'admin/level-edit.php',

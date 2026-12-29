@@ -162,12 +162,6 @@ final class RUA_Settings_Page extends RUA_Admin
                 'callback' => '',
                 'fields'   => []
             ],
-            'captcha' => [
-                'name'     => 'captcha',
-                'title'    => __('Access Gate CAPTCHA', 'restrict-user-access'),
-                'callback' => '',
-                'fields'   => []
-            ]
         ];
 
         $default_level_id = get_option('rua-registration-level');

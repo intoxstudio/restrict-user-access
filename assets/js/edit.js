@@ -196,10 +196,21 @@
 
 		suggestPages: function() {
 			var $elem = $('.js-rua-page'),
-				rootUrl = $elem.data("rua-url");
-			$elem.select2({
+				rootUrl = $elem.data("rua-url"),
+				Select2Utils = $.fn.select2.amd.require('select2/utils'),
+				Select2Defaults = $.fn.select2.amd.require('select2/defaults');
+			function SearchInputPlaceholder(decorated, $element, options) {
+				decorated.call(this, $element, options);
+			}
+			SearchInputPlaceholder.prototype.render = function(decorated) {
+				var $rendered = decorated.call(this);
+				this.$search.attr('placeholder', this.options.get('searchInputPlaceholder'));
+				return $rendered;
+			};
+			var select2Options = {
 				theme:'wpca',
 				dir:WPCA.text_direction,
+				searchInputPlaceholder: RUA.searchPagesPlaceholder,
 				minimumInputLength: 0,
 				closeOnSelect: true,
 				allowClear:false,
@@ -256,10 +267,15 @@
 						return rootUrl;
 					},
 					inputTooShort: function() {
-						return 'Search for pages or enter custom link';
+						return RUA.searchPagesPlaceholder;
 					}
 				}
-			});
+			};
+			select2Options.dropdownAdapter = Select2Utils.Decorate(
+				Select2Defaults.apply(select2Options).dropdownAdapter,
+				SearchInputPlaceholder
+			);
+			$elem.select2(select2Options);
 		},
 
 		/**

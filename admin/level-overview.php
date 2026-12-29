@@ -48,11 +48,27 @@ final class RUA_Level_Overview extends RUA_Admin
             wp_send_json_error('403 Forbidden');
         }
 
-        if (!current_user_can(RUA_App::CAPABILITY, $level_id)) {
+        $level = get_post($level_id);
+        if ($level->post_type !== RUA_App::TYPE_RESTRICT) {
+            wp_send_json_error('400 Bad Request');
+        }
+
+        $post_type_object = $this->get_restrict_type();
+        if (!current_user_can($post_type_object->cap->edit_post, $level_id)
+        ) {
             wp_send_json_error('401 Unauthorized');
         }
 
         $status = filter_var($_POST['status'], FILTER_VALIDATE_BOOLEAN);
+        if ($status && !current_user_can($post_type_object->cap->publish_posts)
+        ) {
+            wp_send_json_error('401 Unauthorized');
+        }
+
+        if ($level->post_author != get_current_user_id() && !current_user_can($post_type_object->cap->edit_others_posts)) {
+            wp_send_json_error('401 Unauthorized');
+        }
+
         if ($status) {
             $data = [
                 'ID'            => $level_id,
@@ -170,7 +186,7 @@ final class RUA_Level_Overview extends RUA_Admin
 
         $this->bulk_messages();
 
-        $_SERVER['REQUEST_URI'] = remove_query_arg(['locked', 'skipped', 'deleted', 'trashed', 'untrashed'], $_SERVER['REQUEST_URI']);
+        $_SERVER['REQUEST_URI'] = remove_query_arg(['activated', 'deactivated', 'locked', 'skipped', 'deleted', 'trashed', 'untrashed'], $_SERVER['REQUEST_URI']);
 
         $this->table->views();
 
@@ -201,7 +217,7 @@ final class RUA_Level_Overview extends RUA_Admin
 
             $pagenum = $this->table->get_pagenum();
 
-            $sendback = remove_query_arg(['trashed', 'untrashed', 'deleted', 'locked', 'ids'], wp_get_referer());
+            $sendback = remove_query_arg(['activated', 'deactivated', 'trashed', 'untrashed', 'deleted', 'locked', 'ids'], wp_get_referer());
 
             $sendback = add_query_arg('paged', $pagenum, $sendback);
 
@@ -224,6 +240,59 @@ final class RUA_Level_Overview extends RUA_Admin
             $post_type_object = $this->get_restrict_type();
 
             switch ($doaction) {
+                case 'activate':
+                case 'deactivate':
+                    $activating = $doaction === 'activate';
+                    $status = $activating ? RUA_Level::STATUS_ACTIVE : RUA_Level::STATUS_INACTIVE;
+                    $current_user_id = get_current_user_id();
+                    $handled = $locked = 0;
+                    if ($activating && !current_user_can($post_type_object->cap->publish_posts)) {
+                        wp_die(__('You are not allowed to activate these levels.', 'restrict-user-access'));
+                    }
+                    foreach ((array) $post_ids as $post_id) {
+                        $post_id = absint($post_id);
+                        $post = get_post($post_id);
+                        if (
+                            $post === null
+                            || $post->post_type !== RUA_App::TYPE_RESTRICT
+                            || $post->post_status === $status
+                        ) {
+                            continue;
+                        }
+                        if (!current_user_can($post_type_object->cap->edit_post, $post_id)) {
+                            continue;
+                        }
+                        if ($post->post_author != $current_user_id && !current_user_can($post_type_object->cap->edit_others_posts)) {
+                            continue;
+                        }
+                        if (wp_check_post_lock($post_id)) {
+                            $locked++;
+                            continue;
+                        }
+
+                        $post_data = [
+                            'ID'          => $post_id,
+                            'post_status' => $status,
+                        ];
+                        if ($activating) {
+                            $post_data['post_date'] = current_time('mysql');
+                            $post_data['post_date_gmt'] = current_time('mysql', true);
+                        }
+
+                        $result = wp_update_post($post_data, true);
+                        if (is_wp_error($result) || $result === 0) {
+                            continue;
+                        }
+
+                        $handled++;
+                    }
+
+                    $sendback = add_query_arg([
+                        $doaction . 'd' => $handled,
+                        'ids'           => join(',', $post_ids),
+                        'locked'        => $locked,
+                    ], $sendback);
+                    break;
                 case 'trash':
                     $trashed = $locked = 0;
 
@@ -314,11 +383,13 @@ final class RUA_Level_Overview extends RUA_Admin
     public function bulk_messages()
     {
         $bulk_messages = [
-            'updated'   => _n_noop('%s access level updated.', '%s levels updated.', 'restrict-user-access'),
-            'locked'    => _n_noop('%s access level not updated, somebody is editing it.', '%s levels not updated, somebody is editing them.', 'restrict-user-access'),
-            'deleted'   => _n_noop('%s access level permanently deleted.', '%s levels permanently deleted.', 'restrict-user-access'),
-            'trashed'   => _n_noop('%s access level moved to the Trash.', '%s levels moved to the Trash.', 'restrict-user-access'),
-            'untrashed' => _n_noop('%s access level restored from the Trash.', '%s levels restored from the Trash.', 'restrict-user-access'),
+            'updated'     => _n_noop('%s access level updated.', '%s levels updated.', 'restrict-user-access'),
+            'activated'   => _n_noop('%s access level activated.', '%s levels activated.', 'restrict-user-access'),
+            'deactivated' => _n_noop('%s access level deactivated.', '%s levels deactivated.', 'restrict-user-access'),
+            'locked'      => _n_noop('%s access level not updated, somebody is editing it.', '%s levels not updated, somebody is editing them.', 'restrict-user-access'),
+            'deleted'     => _n_noop('%s access level permanently deleted.', '%s levels permanently deleted.', 'restrict-user-access'),
+            'trashed'     => _n_noop('%s access level moved to the Trash.', '%s levels moved to the Trash.', 'restrict-user-access'),
+            'untrashed'   => _n_noop('%s access level restored from the Trash.', '%s levels restored from the Trash.', 'restrict-user-access'),
         ];
         $bulk_messages = apply_filters('rua/admin/bulk_messages', $bulk_messages);
 
@@ -366,7 +437,8 @@ final class RUA_Level_Overview extends RUA_Admin
             true
         );
         wp_localize_script('rua/admin/edit', 'RUA', [
-            'copy' => __('Copy to clipboard', 'restrict-user-access')
+            'copy'                   => __('Copy to clipboard', 'restrict-user-access'),
+            'searchPagesPlaceholder' => __('Search for pages or enter custom link', 'restrict-user-access')
         ]);
     }
 }

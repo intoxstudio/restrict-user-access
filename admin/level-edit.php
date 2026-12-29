@@ -459,60 +459,27 @@ final class RUA_Level_Edit extends RUA_Admin
         echo '</div>';
 
         echo '<div class="rua-header-actions rua-level-header-actions">';
-
-        if ($post->post_status !== 'auto-draft') {
-            $icon = '';
-            switch ($post->post_status) {
-                case RUA_Level::STATUS_ACTIVE:
-                    $deactivate_date = get_post_meta($post->ID, RUA_App::META_PREFIX . 'deactivate_time', true);
-                    if ($deactivate_date) {
-                        $t_time = mysql2date(get_option('date_format'), $deactivate_date);
-
-                        $icon = sprintf(__('Until %s', 'restrict-user-access'), $t_time);
-                    }
-
-                    break;
-                case RUA_Level::STATUS_SCHEDULED:
-                    $t_time = get_post_time(get_option('date_format'), false, $post, true);
-                    $time_diff = time() - get_post_time('G', true, $post);
-
-                    $icon = sprintf(__('Scheduled for %s', 'restrict-user-access'), $t_time);
-
-                    if ($time_diff > 0) {
-                        $icon .= ' ' . __('Missed schedule', 'restrict-user-access') . '!';
-                    }
-
-                    break;
-            }
-
-            echo '<span class="rua-level-status">';
-            echo '<label class="rua-level-status-heading" for="cas-status-' . esc_attr($post->ID) . '">' . esc_html__('Status', 'restrict-user-access') . '</label>';
-            echo ' ';
-            echo '<select class="rua-level-status-select rua-level-status-' . esc_attr($post->post_status) . '"
+        echo '<span class="rua-level-status">';
+        echo '<label class="rua-level-status-heading" for="cas-status-' . esc_attr($post->ID) . '">' . esc_html__('Status', 'restrict-user-access') . '</label>';
+        echo ' ';
+        echo '<select class="rua-level-status-select rua-level-status-' . esc_attr($post->post_status) . '"
                 id="cas-status-' . esc_attr($post->ID) . '" form="post" name="post_status"
                 data-status="' . esc_attr($post->post_status) . '" >';
 
-            $status_options = [
-                RUA_Level::STATUS_ACTIVE   => esc_html__('Active', 'restrict-user-access'),
-                RUA_Level::STATUS_INACTIVE => esc_html__('Inactive', 'restrict-user-access'),
-            ];
-            if ($post->post_status === RUA_Level::STATUS_SCHEDULED) {
-                $status_options[RUA_Level::STATUS_SCHEDULED] = esc_html__('Scheduled', 'restrict-user-access');
-            }
-
-            foreach ($status_options as $status => $label) {
-                $disabled = $status === RUA_Level::STATUS_SCHEDULED ? ' disabled' : '';
-                echo '<option value="' . esc_attr($status) . '"' . selected($post->post_status, $status, false) . $disabled . '>' . $label . '</option>';
-            }
-            echo '</select>';
-            echo '</span>';
-
-            if ($icon) {
-                echo ' <span class="dashicons dashicons-clock rua-level-status-date" title="' . esc_attr($icon) . '"></span>';
-                echo '<span class="screen-reader-text rua-level-status-date-text">' . esc_html($icon) . '</span>';
-            }
+        $status_options = [
+            RUA_Level::STATUS_ACTIVE   => esc_html__('Active', 'restrict-user-access'),
+            RUA_Level::STATUS_INACTIVE => esc_html__('Inactive', 'restrict-user-access'),
+        ];
+        if ($post->post_status === RUA_Level::STATUS_SCHEDULED) {
+            $status_options[RUA_Level::STATUS_SCHEDULED] = esc_html__('Scheduled', 'restrict-user-access');
         }
 
+        foreach ($status_options as $status => $label) {
+            $disabled = $status === RUA_Level::STATUS_SCHEDULED ? ' disabled' : '';
+            echo '<option value="' . esc_attr($status) . '"' . selected($post->post_status, $status, false) . $disabled . '>' . $label . '</option>';
+        }
+        echo '</select>';
+        echo '</span>';
         echo $button;
         echo '</div>';
         echo '</div>';
@@ -575,8 +542,7 @@ final class RUA_Level_Edit extends RUA_Admin
                 check_admin_referer('update-post_' . $post_id);
 
                 $post_id = $this->update_level();
-                $status_blocked = !is_wp_error($post_id)
-                    && $post->post_status === RUA_Level::STATUS_ACTIVE
+                $status_blocked = $post->post_status === RUA_Level::STATUS_ACTIVE
                     && (!isset($_POST['post_status']) || $_POST['post_status'] !== RUA_Level::STATUS_ACTIVE)
                     && get_post_status($post_id) === RUA_Level::STATUS_ACTIVE;
 
@@ -592,11 +558,28 @@ final class RUA_Level_Edit extends RUA_Admin
                     }
                 }
 
-                if (isset($_POST['original_post_status']) && $_POST['original_post_status'] != 'publish') {
-                    $message = 2;
-                } else {
+                $status = get_post_status($post_id);
+                if (isset($_POST['original_post_status']) && $_POST['original_post_status'] == $status) {
                     $message = 1;
+                } else {
+                    switch ($status) {
+                        case RUA_Level::STATUS_SCHEDULED:
+                            //gets scheduled
+                            $message = 9;
+                            break;
+                        case RUA_Level::STATUS_INACTIVE:
+                            //gets deactivated
+                            $message = 10;
+                            break;
+                        case RUA_Level::STATUS_ACTIVE:
+                            //gets activated
+                            $message = 6;
+                            break;
+                        default:
+                            $message = 1;
+                    }
                 }
+
                 if ($status_blocked) {
                     $message .= ',5';
                 }
@@ -841,8 +824,6 @@ final class RUA_Level_Edit extends RUA_Admin
      */
     public function update_level()
     {
-        global $wpdb;
-
         $post = get_post((int) $_POST['post']);
 
         $post_data = [];
@@ -860,13 +841,22 @@ final class RUA_Level_Edit extends RUA_Admin
 
         $ptype = get_post_type_object($post_data['post_type']);
 
-        if (!current_user_can($ptype->cap->edit_post, $post->ID)) {
+        if ($post->post_status === 'auto-draft') {
+            if (!current_user_can($ptype->cap->create_posts)) {
+                wp_die(__('You are not allowed to create levels.', 'restrict-user-access'));
+            }
+        } elseif (!current_user_can($ptype->cap->edit_post, $post->ID)) {
             wp_die(__('You are not allowed to edit this level.', 'restrict-user-access'));
-        } elseif (!current_user_can($ptype->cap->create_posts)) {
-            return new WP_Error('edit_others_posts', __('You are not allowed to create levels.', 'restrict-user-access'));
+        }
+
+        if ($post_data['post_status'] === RUA_Level::STATUS_ACTIVE
+            && !in_array($post->post_status, [RUA_Level::STATUS_ACTIVE, RUA_Level::STATUS_SCHEDULED], true)
+            && !current_user_can($ptype->cap->publish_posts)
+        ) {
+            wp_die(__('You are not allowed to activate this level.', 'restrict-user-access'));
         } elseif ($post_data['post_author'] != $_POST['post_author']
              && !current_user_can($ptype->cap->edit_others_posts)) {
-            return new WP_Error('edit_others_posts', __('You are not allowed to edit this level.', 'restrict-user-access'));
+            wp_die(__('You are not allowed to edit this level.', 'restrict-user-access'));
         }
 
         update_post_meta($post->ID, '_edit_last', $post_data['post_author']);
@@ -900,9 +890,10 @@ final class RUA_Level_Edit extends RUA_Admin
             true
         );
         wp_localize_script('rua/admin/edit', 'RUA', [
-            'copy'          => __('Copy to clipboard', 'restrict-user-access'),
-            'enableConfirm' => __('Are you sure you want to enable this scheduled access level now?', 'restrict-user-access'),
-            'nonce'         => wp_create_nonce('rua/admin/edit')
+            'copy'                   => __('Copy to clipboard', 'restrict-user-access'),
+            'enableConfirm'          => __('Are you sure you want to enable this scheduled access level now?', 'restrict-user-access'),
+            'searchPagesPlaceholder' => __('Search for pages or enter custom link', 'restrict-user-access'),
+            'nonce'                  => wp_create_nonce('rua/admin/edit')
         ]);
 
         //badgeos compat

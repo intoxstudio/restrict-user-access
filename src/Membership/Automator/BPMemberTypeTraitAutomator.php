@@ -21,7 +21,7 @@ class BPMemberTypeTraitAutomator extends AbstractAutomator
      */
     public function get_description()
     {
-        return __('Include user for as long as they have Member Type', 'restrict-user-access');
+        return __('Include visitor for as long as they have Member Type', 'restrict-user-access');
     }
 
     /**
