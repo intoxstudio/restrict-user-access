@@ -3,11 +3,10 @@
 use RestrictUserAccess\Application;
 
 if (!function_exists('rua')) {
-    /**
-     * @return Application
-     */
-    function rua()
+    function rua(): \RestrictUserAccess\Application
     {
-        return Application::instance();
+        static $application;
+
+        return $application ??= new Application();
     }
 }

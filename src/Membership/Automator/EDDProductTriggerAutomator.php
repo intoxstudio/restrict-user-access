@@ -2,6 +2,8 @@
 
 namespace RestrictUserAccess\Membership\Automator;
 
+use RestrictUserAccess\Support\Utility\Str;
+
 class EDDProductTriggerAutomator extends AbstractAutomator
 {
     protected $type = AbstractAutomator::TYPE_TRIGGER;
@@ -50,15 +52,17 @@ class EDDProductTriggerAutomator extends AbstractAutomator
 
             foreach ($this->get_level_data() as $level_id => $level_product_ids) {
                 foreach ($level_product_ids as $level_product_id) {
-                    if (isset($product_ids[$level_product_id])) {
-                        if ($user->add_level($level_id)) {
-                            $payment->add_note(sprintf(
-                                __('Restrict User Access membership created (Level ID: %s)', 'restrict-user-access'),
-                                $level_id
-                            ));
-                        }
-                        break;
+                    if (!isset($product_ids[$level_product_id])) {
+                        continue;
                     }
+
+                    if ($user->add_level($level_id)) {
+                        $payment->add_note(sprintf(
+                            __('Restrict User Access membership created (Level ID: %s)', 'restrict-user-access'),
+                            $level_id,
+                        ));
+                    }
+                    break;
                 }
             }
         });
@@ -72,7 +76,7 @@ class EDDProductTriggerAutomator extends AbstractAutomator
     {
         $params = [
             'post_type'              => 'download',
-            'post_status'            => ['publish','private','future','draft'],
+            'post_status'            => ['publish', 'private', 'future', 'draft'],
             'orderby'                => 'title',
             'order'                  => 'ASC',
             'paged'                  => $page,
@@ -80,9 +84,9 @@ class EDDProductTriggerAutomator extends AbstractAutomator
             'ignore_sticky_posts'    => true,
             'update_post_term_cache' => false,
             'suppress_filters'       => true,
-            'no_found_rows'          => false
+            'no_found_rows'          => false,
         ];
-        if (!empty($term)) {
+        if (!Str::empty($term)) {
             $params['s'] = $term;
         }
 

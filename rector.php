@@ -3,6 +3,9 @@
 use Rector\Config\RectorConfig;
 
 return RectorConfig::configure()
+    ->withPHPStanConfigs([
+        __DIR__ . '/phpstan.neon',
+    ])
     ->withPhpSets(
         php82: true,
     )

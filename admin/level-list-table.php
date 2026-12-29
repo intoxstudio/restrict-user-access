@@ -130,7 +130,7 @@ class RUA_Level_List_Table extends WP_List_Table
         $redirect_metadata = RUA_App::instance()->level_manager->metadata()->get('page');
         foreach ($this->items as $post) {
             $redirect_post = $redirect_metadata->get_data($post->ID);
-            if(is_numeric($redirect_post)) {
+            if (is_numeric($redirect_post)) {
                 $redirect_ids[] = $redirect_post;
             }
             if ($post->post_parent) {
@@ -317,17 +317,26 @@ class RUA_Level_List_Table extends WP_List_Table
     {
         $actions = [];
 
-        if (current_user_can($this->restrict_post_type->cap->edit_posts)) {
-            if ($this->is_trash) {
+        if ($this->is_trash) {
+            if (current_user_can($this->restrict_post_type->cap->edit_posts)) {
                 $actions['untrash'] = __('Restore');
             }
-        }
-
-        if (current_user_can($this->restrict_post_type->cap->delete_posts)) {
-            if ($this->is_trash || !EMPTY_TRASH_DAYS) {
+            if (current_user_can($this->restrict_post_type->cap->delete_posts)) {
                 $actions['delete'] = __('Delete Permanently');
-            } else {
-                $actions['trash'] = __('Move to Trash');
+            }
+        } else {
+            if (current_user_can($this->restrict_post_type->cap->edit_posts)) {
+                if (current_user_can($this->restrict_post_type->cap->publish_posts)) {
+                    $actions['activate'] = __('Activate', 'restrict-user-access');
+                }
+                $actions['deactivate'] = __('Deactivate', 'restrict-user-access');
+            }
+            if (current_user_can($this->restrict_post_type->cap->delete_posts)) {
+                if (EMPTY_TRASH_DAYS > 0) {
+                    $actions['trash'] = __('Move to Trash');
+                } else {
+                    $actions['delete'] = __('Delete Permanently');
+                }
             }
         }
 
@@ -381,6 +390,7 @@ class RUA_Level_List_Table extends WP_List_Table
         $posts_columns['duration'] = __('Duration', 'restrict-user-access');
         $posts_columns['caps'] = __('Capabilities', 'restrict-user-access');
         $posts_columns['handle'] = __('Non-Member Action', 'restrict-user-access');
+        $posts_columns['status'] = __('Status');
 
         return apply_filters('rua/admin/columns', $posts_columns);
     }
@@ -469,31 +479,27 @@ class RUA_Level_List_Table extends WP_List_Table
      */
     public function column_title($post)
     {
-        echo '<b>';
-
         $can_edit_post = current_user_can($this->restrict_post_type->cap->edit_post, $post->ID);
         $title = _draft_or_post_title($post);
 
         if ($can_edit_post && $post->post_status != 'trash') {
-            printf(
+            $title = sprintf(
                 '<a class="" href="%s" aria-label="%s">%s</a>',
                 get_edit_post_link($post->ID),
                 /* translators: %s: post title */
                 esc_attr(sprintf(__('&#8220;%s&#8221; (Edit)'), $title)),
                 $title
             );
-        } else {
-            echo $title;
         }
 
-        echo "</b>\n";
+        if ($post->post_status === RUA_Level::STATUS_ACTIVE) {
+            $title = '<b>' . $title . '</b>';
+        }
+
+        echo $title;
 
         if ($post->post_parent && isset($this->extended_levels[$post->post_parent])) {
-            echo '<em>' . sprintf('extends %s', $this->extended_levels[$post->post_parent]->post_title) . '</em>';
-        }
-
-        if($post->post_status == RUA_App::STATUS_INACTIVE) {
-            echo '<b> — <span class="post-state">'. __('Draft').'</span></b>';
+            echo ' <em>' . sprintf('extends %s', $this->extended_levels[$post->post_parent]->post_title) . '</em>';
         }
 
         if ($can_edit_post && $post->post_status != 'trash') {
@@ -569,7 +575,7 @@ class RUA_Level_List_Table extends WP_List_Table
 
             echo $action->get_list_data($post->ID) . ': ';
 
-            if($page === '') {
+            if ($page === '') {
                 echo __('Front Page');
             } elseif (is_numeric($page)) {
                 if (isset($this->redirect_posts[$page])) {
@@ -652,6 +658,45 @@ class RUA_Level_List_Table extends WP_List_Table
             'year'  => _n_noop('%d year', '%d years')
         ];
         return sprintf(translate_nooped_plural($units[$unit], $duration, 'restrict-user-access'), $duration);
+    }
+
+    public function column_status($level)
+    {
+        $icon = '';
+        switch ($level->post_status) {
+            case RUA_App::STATUS_ACTIVE:
+                $status = __('Active', 'restrict-user-access');
+                break;
+            case RUA_App::STATUS_SCHEDULED:
+                $status = __('Scheduled', 'restrict-user-access');
+
+                $t_time = get_post_time(get_option('date_format'), false, $level, true);
+                $time_diff = time() - get_post_time('G', true, $level);
+
+                $icon = sprintf(__('Scheduled for %s', 'restrict-user-access'), $t_time);
+
+                if ($time_diff > 0) {
+                    $icon .= ' ' . __('Missed schedule', 'restrict-user-access') . '!';
+                }
+
+                break;
+            default:
+                $status = __('Inactive', 'restrict-user-access');
+        }
+
+        echo '<div class="rua-level-status">';
+        echo '<input type="checkbox" class="rua-level-status-input rua-level-status-' . $level->post_status . '"
+            id="cas-status-' . $level->ID . '" data-nonce="' . wp_create_nonce('' . $level->ID) . '"
+            value="' . $level->ID . '" ' . checked($level->post_status, RUA_App::STATUS_ACTIVE, false) . '>';
+        echo '<label title="' . $status . '" class="rua-level-status-label" for="cas-status-' . $level->ID . '">';
+        echo '</label>';
+        echo '</div>';
+
+        if ($icon) {
+            echo '<span class="dashicons dashicons-clock" title="' . $icon . '">';
+            echo '</span>';
+            echo '<span class="screen-reader-text">' . $icon . '</span>';
+        }
     }
 
     /**

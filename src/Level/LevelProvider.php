@@ -14,8 +14,7 @@ use RestrictUserAccess\Provider\ProviderInterface;
  * @author Joachim Jensen <joachim@dev.institute>
  * @license https://www.gnu.org/licenses/gpl-3.0.html
  */
-class LevelProvider extends AbstractProvider implements
-    ProviderInterface
+class LevelProvider extends AbstractProvider implements ProviderInterface
 {
     use HookProviderTrait;
 

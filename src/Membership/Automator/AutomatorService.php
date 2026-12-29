@@ -4,6 +4,7 @@ namespace RestrictUserAccess\Membership\Automator;
 
 use RestrictUserAccess\Hook\HookService;
 use RestrictUserAccess\Hook\HookSubscriberInterface;
+use RestrictUserAccess\Support\Utility\Arr;
 
 class AutomatorService implements HookSubscriberInterface
 {
@@ -11,16 +12,10 @@ class AutomatorService implements HookSubscriberInterface
 
     public function subscribe(HookService $service): void
     {
-        $service->add_action(
-            'wpca/loaded',
-            $this->process_level_automators(...)
-        );
+        $service->add_action('wpca/loaded', $this->process_level_automators(...));
     }
 
-    /**
-     * @return \RUA_Collection|AbstractAutomator[]
-     */
-    public function get_level_automators()
+    public function get_level_automators(): \RUA_Collection
     {
         if ($this->level_automators === null) {
             $automators = [
@@ -31,15 +26,16 @@ class AutomatorService implements HookSubscriberInterface
                 new EDDProductTriggerAutomator(),
                 new WooProductTriggerAutomator(),
                 new GiveWPDonationTriggerAutomator(),
-                new RegistrationTriggerAutomator()
+                new RegistrationTriggerAutomator(),
             ];
 
             $this->level_automators = new \RUA_Collection();
-            /** @var AbstractAutomator $automator */
             foreach ($automators as $automator) {
-                if ($automator->can_enable()) {
-                    $this->level_automators->put($automator->get_name(), $automator);
+                if (!$automator->can_enable()) {
+                    continue;
                 }
+
+                $this->level_automators->put($automator->get_name(), $automator);
             }
         }
         return $this->level_automators;
@@ -52,17 +48,22 @@ class AutomatorService implements HookSubscriberInterface
         $automators = $this->get_level_automators();
 
         foreach ($levels as $level) {
-            if ($level->post_status != \RUA_App::STATUS_ACTIVE) {
+            try {
+                $rua_level = rua_get_level($level);
+            } catch (\Exception) {
+                continue;
+            }
+            if (!$rua_level->is_active()) {
                 continue;
             }
 
             $automators_data = get_post_meta($level->ID, \WPCACore::PREFIX . 'member_automations', true);
-            if (empty($automators_data)) {
+            if (Arr::empty($automators_data)) {
                 continue;
             }
 
             foreach ($automators_data as $automator_data) {
-                if (!isset($automator_data['value'],$automator_data['name'])) {
+                if (!isset($automator_data['value'], $automator_data['name'])) {
                     continue;
                 }
 
@@ -70,19 +71,16 @@ class AutomatorService implements HookSubscriberInterface
                     continue;
                 }
 
-                $automators->get($automator_data['name'])->queue($level->ID, $automator_data['value']);
+                $automators->get($automator_data['name'])->queue($rua_level->get_id(), $automator_data['value']);
             }
         }
 
         foreach ($automators as $automator) {
-            if (!empty($automator->get_level_data())) {
+            if ($automator->get_level_data() !== []) {
                 $automator->add_callback();
             }
             if (is_admin()) {
-                add_action(
-                    'wp_ajax_rua/automator/' . $automator->get_name(),
-                    $automator->ajax_print_content(...)
-                );
+                add_action('wp_ajax_rua/automator/' . $automator->get_name(), $automator->ajax_print_content(...));
             }
         }
     }

@@ -2,6 +2,9 @@
 
 namespace RestrictUserAccess\Membership\Automator;
 
+use RestrictUserAccess\Support\Utility\Arr;
+use RestrictUserAccess\Support\Utility\Str;
+
 class BPMemberTypeTraitAutomator extends AbstractAutomator
 {
     protected $type = AbstractAutomator::TYPE_TRAIT;
@@ -18,7 +21,7 @@ class BPMemberTypeTraitAutomator extends AbstractAutomator
      */
     public function get_description()
     {
-        return __('Include user for as long as they have Member Type', 'restrict-user-access');
+        return __('Include visitor for as long as they have Member Type', 'restrict-user-access');
     }
 
     /**
@@ -34,25 +37,32 @@ class BPMemberTypeTraitAutomator extends AbstractAutomator
      */
     public function add_callback(): void
     {
-        add_filter('rua/user_levels', function ($level_ids, $user) {
-            $logged_in_id = get_current_user_id();
-            if ($logged_in_id === 0 || $user->get_id() !== $logged_in_id) {
-                return $level_ids;
-            }
+        add_filter(
+            'rua/user_levels',
+            function ($level_ids, $user) {
+                $logged_in_id = get_current_user_id();
+                if ($logged_in_id === 0 || $user->get_id() !== $logged_in_id) {
+                    return $level_ids;
+                }
 
-            /** @phpstan-ignore function.notFound */
-            $member_types = bp_get_member_type($user->get_id(), false);
-            if (empty($member_types)) {
-                return $level_ids;
-            }
+                /** @phpstan-ignore function.notFound */
+                $member_types = bp_get_member_type($user->get_id(), false);
+                if (Arr::empty($member_types)) {
+                    return $level_ids;
+                }
 
-            foreach ($this->get_level_data() as $level_id => $level_member_types) {
-                if (array_intersect($level_member_types, $member_types) !== []) {
+                foreach ($this->get_level_data() as $level_id => $level_member_types) {
+                    if (array_intersect($level_member_types, $member_types) === []) {
+                        continue;
+                    }
+
                     $level_ids[] = $level_id;
                 }
-            }
-            return $level_ids;
-        }, 10, 2);
+                return $level_ids;
+            },
+            10,
+            2,
+        );
     }
 
     /**
@@ -68,14 +78,14 @@ class BPMemberTypeTraitAutomator extends AbstractAutomator
         $offset = ($page - 1) * $limit;
         $list = [];
         foreach ($types as $id => $type) {
-            if (!empty($term) && stripos($type, $term) === false) {
+            if (!Str::empty($term) && stripos($type, $term) === false) {
                 continue;
             }
             $i++;
             if ($i <= $offset) {
                 continue;
             }
-            if ($i > $limit + $offset) {
+            if ($i > ($limit + $offset)) {
                 break;
             }
             $list[$id] = $type;

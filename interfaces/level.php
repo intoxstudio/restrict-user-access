@@ -1,4 +1,5 @@
 <?php
+
 /**
  * @package Restrict User Access
  * @author Joachim Jensen <joachim@dev.institute>
@@ -27,4 +28,18 @@ interface RUA_Level_Interface
      * @return bool
      */
     public function exists();
+
+    /**
+     * @since 2.7
+     *
+     * @return string
+     */
+    public function get_status();
+
+    /**
+     * @since 2.7
+     *
+     * @return bool
+     */
+    public function is_active();
 }

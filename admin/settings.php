@@ -10,7 +10,7 @@ defined('ABSPATH') || exit;
 
 final class RUA_Settings_Page extends RUA_Admin
 {
-    const PREFIX = 'rua_';
+    public const PREFIX = 'rua_';
     /**
      * Settings slug
      * @var string
@@ -161,18 +161,18 @@ final class RUA_Settings_Page extends RUA_Admin
                 'title'    => __('Security', 'restrict-user-access'),
                 'callback' => '',
                 'fields'   => []
-            ]
+            ],
         ];
 
         $default_level_id = get_option('rua-registration-level');
-        if($default_level_id !== false) {
+        if ($default_level_id !== false) {
             $this->settings['general']['fields'][] = [
                 'name'     => 'rua-registration-level',
                 'title'    => __('New User Default Level', 'restrict-user-access'),
                 'callback' => [$this,'setting_moved'],
                 'args'     => [
-                    'option'   => sprintf(
-                '<a href="admin.php?page=wprua-level&post=%d#top#section-members"><i>Setting has been converted to a Membership Automation</i></a>',
+                    'option' => sprintf(
+                        '<a href="admin.php?page=wprua-level&post=%d#top#section-members"><i>Setting has been converted to a Membership Automation</i></a>',
                         $default_level_id
                     ),
                 ],
@@ -336,11 +336,11 @@ final class RUA_Settings_Page extends RUA_Admin
     public function setting_moved($args)
     {
         echo $args['option'];
-        if(isset($args['url'],$args['wp_title'])) {
+        if (isset($args['url'],$args['wp_title'])) {
             echo '<p class="description">' . sprintf(
-                    __('Setting can be changed in %s', 'restrict-user-access'),
-                    '<a href="' . admin_url($args['url']) . '">' . $args['wp_title'] . '</a>'
-                ) . '</p>';
+                __('Setting can be changed in %s', 'restrict-user-access'),
+                '<a href="' . admin_url($args['url']) . '">' . $args['wp_title'] . '</a>'
+            ) . '</p>';
         }
     }
 

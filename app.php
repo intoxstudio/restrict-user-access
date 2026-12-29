@@ -16,35 +16,33 @@ final class RUA_App
     /**
      * Plugin version
      */
-    const PLUGIN_VERSION = '2.8.5';
+    public const PLUGIN_VERSION = '2.9';
 
     /**
      * Prefix for metadata
      * Same as wp-content-aware-engine
      */
-    const META_PREFIX = '_ca_';
+    public const META_PREFIX = '_ca_';
 
-    /**
-     * Post Type for restriction
-     */
-    const TYPE_RESTRICT = \RestrictUserAccess\Level\PostType::NAME;
+    /** @deprecated  */
+    public const TYPE_RESTRICT = \RestrictUserAccess\Level\PostType::NAME;
 
-    /**
-     * Post type statuses
-     */
-    const STATUS_ACTIVE = 'publish';
-    const STATUS_INACTIVE = 'draft';
-    const STATUS_SCHEDULED = 'future';
+    /** @deprecated  */
+    public const STATUS_ACTIVE = RUA_Level::STATUS_ACTIVE;
+    /** @deprecated  */
+    public const STATUS_INACTIVE = RUA_Level::STATUS_INACTIVE;
+    /** @deprecated  */
+    public const STATUS_SCHEDULED = RUA_Level::STATUS_SCHEDULED;
 
     /**
      * Capability to manage restrictions
      * @deprecated use capability in post type object
      */
-    const CAPABILITY = 'manage_options';
+    public const CAPABILITY = 'manage_options';
 
-    const BASE_SCREEN = 'wprua';
+    public const BASE_SCREEN = 'wprua';
 
-    const ICON_SVG = 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyMCIgaGVpZ2h0PSIyMCIgdmlld0JveD0iMCAwIDIwIDIwIj48ZyBmaWxsPSIjYTBhNWFhIj48cGF0aCBkPSJNMTAuMDEyIDE0LjYyNUw1Ljc4IDEyLjI3Yy0xLjkwNi42NjQtMy42MDUgMS43Ni00Ljk4IDMuMTc4IDIuMTA1IDIuNzcgNS40MzYgNC41NiA5LjE4NSA0LjU2IDMuNzY2IDAgNy4xMTItMS44MDIgOS4yMTUtNC41OTMtMS4zOC0xLjQwNC0zLjA3LTIuNDk2LTQuOTctMy4xNTRsLTQuMjE4IDIuMzY3em0tLjAwNS0xNC42M0M3LjQxMi0uMDA1IDUuMzEgMS45MSA1LjMxIDQuMjhoOS4zOTNjMC0yLjM3LTIuMS00LjI4Ni00LjY5Ni00LjI4NnptNi4xMjYgMTAuNzFjLjE1OC0uMDMyLjY0LS4yMzIuNjMtLjMzMy0uMDI1LS4yNC0uNjg2LTUuNTg0LS42ODYtNS41ODRzLS40MjItLjI3LS42ODYtLjI5M2MuMDI0LjIxLjY5IDUuNzYuNzQ1IDYuMjF6bS0xMi4yNTMgMGMtLjE1OC0uMDMyLS42NC0uMjMyLS42My0uMzMzLjAyNS0uMjQuNjg2LTUuNTg0LjY4Ni01LjU4NHMuNDItLjI3LjY4Ni0uMjkzYy0uMDIuMjEtLjY5IDUuNzYtLjc0MiA2LjIxeiIvPjxwYXRoIGQ9Ik0xMCAxMy45NjdoLjAyM2wuOTc1LS41NXYtNC4yMWMuNzgtLjM3NyAxLjMxNC0xLjE3MyAxLjMxNC0yLjA5NyAwLTEuMjg1LTEuMDM1LTIuMzIzLTIuMzItMi4zMjNTNy42NyA1LjgyNSA3LjY3IDcuMTFjMCAuOTIzLjUzNSAxLjcyIDEuMzE1IDIuMDkzVjEzLjRsMS4wMTYuNTY3em0tMS43NjQtLjk4NXYtLjAzNWMwLTMuNjEtMS4zNS02LjU4My0zLjA4My02Ljk2bC0uMDMuMy0uNTIgNC42NyAzLjYzMyAyLjAyNXptMy41Ni0uMDM1YzAgLjAxNCAwIC4wMTguMDAzLjAyM2wzLjYxLTIuMDI1LS41My00LjY4LS4wMjgtLjI3M2MtMS43MjMuNC0zLjA1NyAzLjM2Mi0zLjA1NyA2Ljk1NXoiLz48L2c+PC9zdmc+';
+    public const ICON_SVG = 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyMCIgaGVpZ2h0PSIyMCIgdmlld0JveD0iMCAwIDIwIDIwIj48ZyBmaWxsPSIjYTBhNWFhIj48cGF0aCBkPSJNMTAuMDEyIDE0LjYyNUw1Ljc4IDEyLjI3Yy0xLjkwNi42NjQtMy42MDUgMS43Ni00Ljk4IDMuMTc4IDIuMTA1IDIuNzcgNS40MzYgNC41NiA5LjE4NSA0LjU2IDMuNzY2IDAgNy4xMTItMS44MDIgOS4yMTUtNC41OTMtMS4zOC0xLjQwNC0zLjA3LTIuNDk2LTQuOTctMy4xNTRsLTQuMjE4IDIuMzY3em0tLjAwNS0xNC42M0M3LjQxMi0uMDA1IDUuMzEgMS45MSA1LjMxIDQuMjhoOS4zOTNjMC0yLjM3LTIuMS00LjI4Ni00LjY5Ni00LjI4NnptNi4xMjYgMTAuNzFjLjE1OC0uMDMyLjY0LS4yMzIuNjMtLjMzMy0uMDI1LS4yNC0uNjg2LTUuNTg0LS42ODYtNS41ODRzLS40MjItLjI3LS42ODYtLjI5M2MuMDI0LjIxLjY5IDUuNzYuNzQ1IDYuMjF6bS0xMi4yNTMgMGMtLjE1OC0uMDMyLS42NC0uMjMyLS42My0uMzMzLjAyNS0uMjQuNjg2LTUuNTg0LjY4Ni01LjU4NHMuNDItLjI3LjY4Ni0uMjkzYy0uMDIuMjEtLjY5IDUuNzYtLjc0MiA2LjIxeiIvPjxwYXRoIGQ9Ik0xMCAxMy45NjdoLjAyM2wuOTc1LS41NXYtNC4yMWMuNzgtLjM3NyAxLjMxNC0xLjE3MyAxLjMxNC0yLjA5NyAwLTEuMjg1LTEuMDM1LTIuMzIzLTIuMzItMi4zMjNTNy42NyA1LjgyNSA3LjY3IDcuMTFjMCAuOTIzLjUzNSAxLjcyIDEuMzE1IDIuMDkzVjEzLjRsMS4wMTYuNTY3em0tMS43NjQtLjk4NXYtLjAzNWMwLTMuNjEtMS4zNS02LjU4My0zLjA4My02Ljk2bC0uMDMuMy0uNTIgNC42NyAzLjYzMyAyLjAyNXptMy41Ni0uMDM1YzAgLjAxNCAwIC4wMTguMDAzLjAyM2wzLjYxLTIuMDI1LS41My00LjY4LS4wMjgtLjI3M2MtMS43MjMuNC0zLjA1NyAzLjM2Mi0zLjA1NyA2Ljk1NXoiLz48L2c+PC9zdmc+';
 
     /**
      * @var array
@@ -424,10 +422,22 @@ final class RUA_App
             case 'level':
                 $level_links = [];
                 foreach (rua_get_user($user_id)->level_memberships() as $membership) {
+                    $level_title = $membership->level()->get_title();
+                    $status_label = $membership->is_active()
+                        ? __('Active', 'restrict-user-access')
+                        : __('Inactive', 'restrict-user-access');
+                    $accessibility_label = sprintf(
+                        __('Access level %1$s: %2$s', 'restrict-user-access'),
+                        $level_title,
+                        $status_label
+                    );
                     $level_links[] = sprintf(
-                        '<a href="%s">%s%s</a>',
-                        get_edit_post_link($membership->get_level_id()),
-                        $membership->level()->get_title(),
+                        '<a class="rua-badge %s" href="%s" title="%s" aria-label="%s">%s%s</a>',
+                        $membership->is_active() ? 'rua-badge-success' : 'rua-badge-danger',
+                        esc_url(get_edit_post_link($membership->get_level_id())),
+                        esc_attr($accessibility_label),
+                        esc_attr($accessibility_label),
+                        esc_html($level_title),
                         !$membership->is_active() ? ' (' . $membership->get_status() . ') ' : ''
                     );
                 }
@@ -440,16 +450,21 @@ final class RUA_App
     }
 
     /**
-     * @param int $level_id
+     * @param int  $level_id
+     * @param bool $active_only Whether to return only active ancestors
      *
      * @return int[]
      */
-    public function get_level_extends($level_id)
+    public function get_level_extends($level_id, bool $active_only = false)
     {
         $levels = [];
+        $all_levels = $active_only ? $this->get_levels() : [];
         while (isset($this->level_extends_map[$level_id])) {
             $level_id = $this->level_extends_map[$level_id];
-            $levels[] = $level_id;
+            if (!$active_only || (isset($all_levels[$level_id])
+                && $all_levels[$level_id]->post_status === RUA_Level::STATUS_ACTIVE)) {
+                $levels[] = $level_id;
+            }
         }
         return $levels;
     }
@@ -484,9 +499,9 @@ final class RUA_App
                 'numberposts' => -1,
                 'post_type'   => self::TYPE_RESTRICT,
                 'post_status' => [
-                    self::STATUS_ACTIVE,
-                    self::STATUS_INACTIVE,
-                    self::STATUS_SCHEDULED
+                    RUA_Level::STATUS_ACTIVE,
+                    RUA_Level::STATUS_INACTIVE,
+                    RUA_Level::STATUS_SCHEDULED
                 ],
                 'update_post_meta_cache' => true
             ]);
@@ -509,14 +524,15 @@ final class RUA_App
     {
         global $wpdb;
 
-        $entities = $wpdb->get_results( $wpdb->prepare( "SELECT comment_post_ID, comment_ID FROM $wpdb->comments
+        $entities = $wpdb->get_results($wpdb->prepare(
+            "SELECT comment_post_ID, comment_ID FROM $wpdb->comments
 			 WHERE comment_type = %s AND user_id = %d",
             RUA_User_Level::ENTITY_TYPE,
             $id
         ));
 
         wp_defer_comment_counting(true);
-        foreach($entities as $entity) {
+        foreach ($entities as $entity) {
             wp_delete_comment($entity->comment_ID, true);
             wp_update_comment_count($entity->comment_post_ID);
         }
@@ -551,6 +567,15 @@ final class RUA_App
     public function load_admin_scripts($hook)
     {
         $current_screen = get_current_screen();
+
+        if ($current_screen->id === 'users') {
+            wp_enqueue_style(
+                'rua/admin/style',
+                plugins_url('assets/css/style.css', __FILE__),
+                [],
+                self::PLUGIN_VERSION
+            );
+        }
 
         if ($current_screen->id == 'nav-menus' || $current_screen->id == 'user-edit' || $current_screen->id == 'profile') {
             //todo: enqueue automatically in wpcacore

@@ -1,4 +1,5 @@
 <?php
+
 /**
  * @package Restrict User Access
  * @author Joachim Jensen <joachim@dev.institute>
@@ -88,7 +89,7 @@ class RUA_User implements RUA_User_Interface
 
         $level_ids = [];
         foreach ($this->level_memberships() as $membership) {
-            if ($membership->is_active()) {
+            if ($membership->is_active() && $membership->level()->is_active()) {
                 $level_ids[] = $membership->get_level_id();
             }
         }
@@ -96,7 +97,7 @@ class RUA_User implements RUA_User_Interface
         $level_ids = apply_filters('rua/user_levels', $level_ids, $this);
 
         foreach ($level_ids as $level_id) {
-            $level_ids = array_merge($level_ids, RUA_App::instance()->get_level_extends($level_id));
+            $level_ids = array_merge($level_ids, RUA_App::instance()->get_level_extends($level_id, true));
         }
 
         return $level_ids;

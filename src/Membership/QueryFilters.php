@@ -15,16 +15,8 @@ class QueryFilters implements HookSubscriberInterface
 {
     public function subscribe(HookService $service): void
     {
-        $service->add_action(
-            'parse_comment_query',
-            $this->exclude_comment_type(...)
-        );
-        $service->add_filter(
-            'comments_clauses',
-            $this->intercept_membership_query_clauses(...),
-            1,
-            2
-        );
+        $service->add_action('parse_comment_query', $this->exclude_comment_type(...));
+        $service->add_filter('comments_clauses', $this->intercept_membership_query_clauses(...), 1, 2);
     }
 
     /**
@@ -62,8 +54,10 @@ class QueryFilters implements HookSubscriberInterface
      */
     private function is_membership_query($query): bool
     {
-        return in_array(\RUA_User_Level::ENTITY_TYPE, (array) $query->query_vars['type'])
-            || in_array(\RUA_User_Level::ENTITY_TYPE, (array) $query->query_vars['type__in']);
+        return (
+            in_array(\RUA_User_Level::ENTITY_TYPE, (array) $query->query_vars['type'])
+            || in_array(\RUA_User_Level::ENTITY_TYPE, (array) $query->query_vars['type__in'])
+        );
     }
 
     /**

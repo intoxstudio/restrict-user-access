@@ -1,4 +1,5 @@
 <?php
+
 /**
  * @package Restrict User Access
  * @author Joachim Jensen <joachim@dev.institute>
@@ -67,7 +68,7 @@ final class RUA_Level_Manager
     {
         $all_levels = RUA_App::instance()->get_levels();
         foreach ($all_levels as $id => $level) {
-            if ($level->post_name == $name && $level->post_status == RUA_App::STATUS_ACTIVE) {
+            if ($level->post_name == $name && $level->post_status == RUA_Level::STATUS_ACTIVE) {
                 return $level;
             }
         }
@@ -213,8 +214,7 @@ final class RUA_Level_Manager
                  * do not save if:
                  * - value is equal to inherited
                  * - no inherited value and unsetting
-                 */
-                elseif (isset($inherited_caps[$name]) ? $inherited_caps[$name] == $cap
+                 */ elseif (isset($inherited_caps[$name]) ? $inherited_caps[$name] == $cap
                     : $cap == -1) {
                     unset($value[$name]);
                 }
@@ -274,8 +274,9 @@ final class RUA_Level_Manager
     public function authorize_access()
     {
         //fix wp bug that allows pagename and page_id to point to different items
-        if (is_singular() && wpca_main_post()->ID !== get_queried_object_id()) {
-            wp_redirect(get_permalink(get_queried_object_id()), 301);
+        $queried_object = get_queried_object();
+        if ($queried_object instanceof WP_Post && is_singular() && !in_array(wpca_main_post()->ID, [0, $queried_object->ID])) {
+            wp_redirect(get_permalink($queried_object->ID), 301);
             exit;
         }
 

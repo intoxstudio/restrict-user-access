@@ -18,7 +18,7 @@ class LoginStateTraitAutomator extends AbstractAutomator
      */
     public function get_description()
     {
-        return __('Include user for as long as they are', 'restrict-user-access');
+        return __('Include visitor for as long as they are', 'restrict-user-access');
     }
 
     /**
@@ -26,24 +26,29 @@ class LoginStateTraitAutomator extends AbstractAutomator
      */
     public function add_callback(): void
     {
-        add_filter('rua/user_levels', function ($level_ids, $user) {
-            $logged_in_id = get_current_user_id();
-            if ($user->get_id() !== $logged_in_id) {
-                return $level_ids;
-            }
+        add_filter(
+            'rua/user_levels',
+            function ($level_ids, $user) {
+                $logged_in_id = get_current_user_id();
+                if ($user->get_id() !== $logged_in_id) {
+                    return $level_ids;
+                }
 
-            foreach ($this->get_level_data() as $level_id => $states) {
-                if ($logged_in_id > 0) {
-                    $state = 'login';
-                } else {
-                    $state = 'logout';
+                foreach ($this->get_level_data() as $level_id => $states) {
+                    if ($logged_in_id > 0) {
+                        $state = 'login';
+                    } else {
+                        $state = 'logout';
+                    }
+                    if (in_array($state, $states, true)) {
+                        $level_ids[] = $level_id;
+                    }
                 }
-                if (in_array($state, $states)) {
-                    $level_ids[] = $level_id;
-                }
-            }
-            return $level_ids;
-        }, 10, 2);
+                return $level_ids;
+            },
+            10,
+            2,
+        );
     }
 
     /**
@@ -75,7 +80,7 @@ class LoginStateTraitAutomator extends AbstractAutomator
     {
         return [
             'login'  => __('Logged-in', 'restrict-user-access'),
-            'logout' => __('Not logged-in', 'restrict-user-access')
+            'logout' => __('Not logged-in', 'restrict-user-access'),
         ];
     }
 }

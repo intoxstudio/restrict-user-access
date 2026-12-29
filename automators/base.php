@@ -1,4 +1,5 @@
 <?php
+
 /**
  * @package Restrict User Access
  * @author Joachim Jensen <joachim@dev.institute>
@@ -10,8 +11,8 @@ use RestrictUserAccess\Membership\Automator\AbstractAutomator;
 
 abstract class RUA_Member_Automator extends AbstractAutomator
 {
-    const TYPE_TRIGGER = 'trigger';
-    const TYPE_TRAIT = 'trait';
+    public const TYPE_TRIGGER = 'trigger';
+    public const TYPE_TRAIT = 'trait';
 
     protected $title;
 
@@ -21,7 +22,7 @@ abstract class RUA_Member_Automator extends AbstractAutomator
     public function __construct($title)
     {
         //since wp6.4
-        if(function_exists('_deprecated_class')) {
+        if (function_exists('_deprecated_class')) {
             _deprecated_class(__CLASS__, '2.8', AbstractAutomator::class);
         } else {
             _deprecated_file(__CLASS__, '2.8', AbstractAutomator::class);
@@ -69,6 +70,4 @@ abstract class RUA_Member_Automator extends AbstractAutomator
     {
         return $this->title;
     }
-
-
 }

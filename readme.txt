@@ -5,7 +5,7 @@ Tags: content-restriction, membership, access-control, capabilities, bbpress
 Requires at least: 6.1
 Requires PHP: 8.2
 Tested up to: 7.2
-Stable tag: 2.8.5
+Stable tag: 2.9
 License: GPLv3
 
 Create Access Levels and restrict any post, page, category, etc. Supports bbPress, BuddyPress, WooCommerce, WPML, and more.
@@ -220,6 +220,12 @@ Plugin data will be updated automatically. It is strongly recommended to take a 
 [Follow development and see all changes on GitHub](https://github.com/intoxstudio/restrict-user-access)
 
 ####Highlights
+
+= 2.9 =
+
+* [new] activate and deactivate access levels
+* [new] ui improvements
+* [fixed] redirect loop edge case regression
 
 = 2.8.5 =
 

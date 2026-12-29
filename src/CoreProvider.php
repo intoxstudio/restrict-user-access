@@ -22,8 +22,7 @@ use RestrictUserAccess\Shortcode\UserLevels;
  * @author Joachim Jensen <joachim@dev.institute>
  * @license https://www.gnu.org/licenses/gpl-3.0.html
  */
-class CoreProvider extends AbstractProvider implements
-    ProviderInterface
+class CoreProvider extends AbstractProvider implements ProviderInterface
 {
     use HookProviderTrait;
 

@@ -10,11 +10,11 @@ defined('ABSPATH') || exit;
 
 class RUA_Admin_Bar
 {
-    const NODE_ROOT = 'wprua-tool';
-    const NODE_CONDITION_TYPES = 'condition-types';
-    const NODE_ACCESS_LEVELS = 'levels';
+    public const NODE_ROOT = 'wprua-tool';
+    public const NODE_CONDITION_TYPES = 'condition-types';
+    public const NODE_ACCESS_LEVELS = 'levels';
 
-    const DOCS_MAP = [
+    public const DOCS_MAP = [
         'author'        => 'https://dev.institute/docs/restrict-user-access/conditions/authors/',
         'bb_profile'    => 'https://dev.institute/docs/restrict-user-access/conditions/bbpress-user-profiles/',
         'bp_member'     => 'https://dev.institute/docs/restrict-user-access/conditions/buddypress-profile-sections/',
@@ -103,12 +103,12 @@ class RUA_Admin_Bar
         $levels = WPCACore::get_posts(RUA_App::TYPE_RESTRICT);
         $levels = $levels === false ? [] : $levels;
 
-        if(count($levels) > 0) {
+        if (count($levels) > 0) {
             $title = esc_attr__('This page is restricted', 'restrict-user-access');
-            $icon = '<span title="'.$title.'" class="ab-icon dashicons dashicons-lock rua-lock"></span>';
+            $icon = '<span title="' . $title . '" class="ab-icon dashicons dashicons-lock rua-lock"></span>';
         } else {
             $title = esc_attr__('This page is not restricted', 'restrict-user-access');
-            $icon = '<span title="'.$title.'" class="ab-icon dashicons dashicons-unlock rua-lock"></span>';
+            $icon = '<span title="' . $title . '" class="ab-icon dashicons dashicons-unlock rua-lock"></span>';
         }
 
         $this
@@ -172,7 +172,7 @@ class RUA_Admin_Bar
             $level = get_post($data->ID);
             $args[] = [
                 'id'    => $level->ID,
-                'title' => $level->post_title,
+                'title' => $level->post_title === '' ? 'ID:' . $level->ID : $level->post_title,
                 'href'  => get_edit_post_link($level)
             ];
         }

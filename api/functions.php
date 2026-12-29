@@ -1,4 +1,5 @@
 <?php
+
 /**
  * @package Restrict User Access
  * @author Joachim Jensen <joachim@dev.institute>
@@ -74,7 +75,7 @@ function rua_get_user_levels($user)
     }
 
     $user_levels = new RUA_Collection();
-    if($user->get_id() === 0) {
+    if ($user->get_id() === 0) {
         return $user_levels;
     }
 

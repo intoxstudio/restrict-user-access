@@ -15,10 +15,10 @@
   "devDependencies": {
     "del": "^3.0.0",
     "gulp": "^4.0.0",
-    "gulp-rename": "^1.2.2",
     "gulp-clean-css": "^4.0.0",
     "gulp-less": "^3.4.0",
     "gulp-purgecss": "^1.1.1",
+    "gulp-rename": "^1.2.2",
     "gulp-uglify": "^3.0.2",
     "less-plugin-autoprefix": "^1.5.1"
   }

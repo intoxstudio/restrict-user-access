@@ -1,4 +1,5 @@
 <?php
+
 /**
  * @package Restrict User Access
  * @author Joachim Jensen <joachim@dev.institute>
@@ -6,18 +7,18 @@
  * @copyright 2024 by Joachim Jensen
  */
 
- $automators = rua()->get(\RestrictUserAccess\Membership\Automator\AutomatorService::class)
-     ->get_level_automators();
+$automators = rua()->get(\RestrictUserAccess\Membership\Automator\AutomatorService::class)
+    ->get_level_automators();
 
- $automators_by_type = [];
- foreach ($automators as $automator) {
-     $automators_by_type[$automator->get_type()][] = $automator;
- }
+$automators_by_type = [];
+foreach ($automators as $automator) {
+    $automators_by_type[$automator->get_type()][] = $automator;
+}
 
- $types = [
-     'trigger' => __('Triggers', 'restrict-user-access'),
-     'trait'   => __('Visitor Traits', 'restrict-user-access')
- ];
+$types = [
+    'trigger' => __('Triggers', 'restrict-user-access'),
+    'trait'   => __('Visitor Traits', 'restrict-user-access')
+];
 
 $automatorsData = RUA_App::instance()->level_manager->metadata()->get('member_automations')->get_data($post->ID, true);
 
@@ -41,7 +42,7 @@ foreach ($automatorsData as $automatorData) {
     echo $automator->get_description() . ' ';
     echo '<input type="hidden" name="member_automations[' . $i . '][name]" value="' . $automatorData['name'] . '" />';
     echo '<input type="hidden" name="member_automations[' . $i . '][value]" value="' . $automatorData['value'] . '" />';
-    if(!empty($content)) {
+    if (!empty($content)) {
         echo '<span class="rua-member-trigger-value">' . $content . '</span>';
     }
     echo '<span class="js-rua-member-trigger-remove wpca-condition-remove wpca-pull-right dashicons dashicons-trash"></span>';
