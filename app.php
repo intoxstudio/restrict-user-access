@@ -16,7 +16,7 @@ final class RUA_App
     /**
      * Plugin version
      */
-    public const PLUGIN_VERSION = '2.8.5';
+    public const PLUGIN_VERSION = '2.9';
 
     /**
      * Prefix for metadata

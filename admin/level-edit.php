@@ -702,6 +702,13 @@ final class RUA_Level_Edit extends RUA_Admin
                         date_i18n(__('M j, Y @ G:i'), strtotime($post->post_date))
                     ),
                     4 => __('Access level draft updated.', 'restrict-user-access'),
+                    6 => __('Access level activated.', 'restrict-user-access'),
+                    9 => sprintf(
+                        __('Access level scheduled for: <strong>%1$s</strong>.', 'restrict-user-access'),
+                        // translators: Publish box date format, see http://php.net/date
+                        date_i18n(__('M j, Y @ G:i'), strtotime($post->post_date))
+                    ),
+                    10 => __('Access level deactivated.', 'restrict-user-access'),
                 ],
             ],
             'warning' => [
